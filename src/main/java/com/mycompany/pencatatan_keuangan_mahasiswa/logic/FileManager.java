@@ -1,4 +1,4 @@
-package com.mycompany.pencatatan_keuangan_mahasiswa;
+package com.mycompany.pencatatan_keuangan_mahasiswa.logic;
 
 import java.io.File;
 import java.io.FileInputStream;
@@ -6,8 +6,10 @@ import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
 import java.io.FileWriter;
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
+import java.io.ObjectStreamClass;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -42,6 +44,43 @@ public class FileManager {
 
     // File I/O Teks (.txt) untuk log aktivitas
     private static final String FILE_LOG = "log_aktivitas.txt";
+
+    private static final String OLD_PACKAGE =
+            "com.mycompany.pencatatan_keuangan_mahasiswa.";
+    private static final String LOGIC_PACKAGE =
+            "com.mycompany.pencatatan_keuangan_mahasiswa.logic.";
+    private static final String CONTROLLER_PACKAGE =
+            "com.mycompany.pencatatan_keuangan_mahasiswa.controller.";
+
+    private static final class CompatibleObjectInputStream extends ObjectInputStream {
+
+        private CompatibleObjectInputStream(InputStream input) throws IOException {
+            super(input);
+        }
+
+        @Override
+        protected Class<?> resolveClass(ObjectStreamClass descriptor)
+                throws IOException, ClassNotFoundException {
+            String name = descriptor.getName();
+            if (name.startsWith(OLD_PACKAGE)) {
+                String simpleName = name.substring(OLD_PACKAGE.length());
+                switch (simpleName) {
+                    case "Mahasiswa":
+                    case "Dompet":
+                    case "Transaksi":
+                    case "Pemasukan":
+                    case "Pengeluaran":
+                        return Class.forName(LOGIC_PACKAGE + simpleName);
+                    case "ValidasiTransaksi":
+                    case "CetakLaporan":
+                        return Class.forName(CONTROLLER_PACKAGE + simpleName);
+                    default:
+                        break;
+                }
+            }
+            return super.resolveClass(descriptor);
+        }
+    }
 
     // =====================================================================
     // FILE I/O TEKS: TULIS LOG MENGGUNAKAN FileWriter (try-catch, .close())
@@ -297,7 +336,7 @@ public class FileManager {
 
             // Membuat chain: FileInputStream -> ObjectInputStream
             FileInputStream fis = new FileInputStream(file);
-            ois = new ObjectInputStream(fis);
+            ois = new CompatibleObjectInputStream(fis);
 
             // Membaca objek dari file menggunakan .readObject() dan casting
             ArrayList<Transaksi> daftar = (ArrayList<Transaksi>) ois.readObject();
@@ -345,7 +384,7 @@ public class FileManager {
             }
 
             FileInputStream fis = new FileInputStream(file);
-            ois = new ObjectInputStream(fis);
+            ois = new CompatibleObjectInputStream(fis);
 
             // Membaca HashMap dari file menggunakan .readObject()
             HashMap<String, Mahasiswa> data = (HashMap<String, Mahasiswa>) ois.readObject();
@@ -392,7 +431,7 @@ public class FileManager {
             }
 
             FileInputStream fis = new FileInputStream(file);
-            ois = new ObjectInputStream(fis);
+            ois = new CompatibleObjectInputStream(fis);
 
             // Membaca objek Dompet menggunakan .readObject()
             Dompet dompet = (Dompet) ois.readObject();

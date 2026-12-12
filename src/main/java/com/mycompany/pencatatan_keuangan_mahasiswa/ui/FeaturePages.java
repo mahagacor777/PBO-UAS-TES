@@ -1,5 +1,13 @@
-package com.mycompany.pencatatan_keuangan_mahasiswa;
+package com.mycompany.pencatatan_keuangan_mahasiswa.ui;
 
+import com.mycompany.pencatatan_keuangan_mahasiswa.controller.AppSession;
+import com.mycompany.pencatatan_keuangan_mahasiswa.controller.CetakLaporan;
+import com.mycompany.pencatatan_keuangan_mahasiswa.logic.KeuanganException;
+import com.mycompany.pencatatan_keuangan_mahasiswa.logic.Mahasiswa;
+import com.mycompany.pencatatan_keuangan_mahasiswa.logic.Pemasukan;
+import com.mycompany.pencatatan_keuangan_mahasiswa.logic.Pencatatan_keuangan_mahasiswa;
+import com.mycompany.pencatatan_keuangan_mahasiswa.logic.Pengeluaran;
+import com.mycompany.pencatatan_keuangan_mahasiswa.logic.Transaksi;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -49,12 +57,16 @@ public class FeaturePages {
         ArrayList<Transaksi> daftar = session.getTransaksiUserAktif();
         double totalMasuk = session.getTotalPemasukanUser();
         double totalKeluar = session.getTotalPengeluaranUser();
+        double totalMasukTercatat = session.getTotalPemasukanTercatatUser();
+        double totalKeluarTercatat = session.getTotalPengeluaranTercatatUser();
         double surplus = totalMasuk - totalKeluar;
 
         Label lblTitle = new Label("Statistik & Analisis Keuangan");
         lblTitle.getStyleClass().add("page-title");
-        Label lblSub = new Label("Visualisasi tren dan komposisi pengeluaran khusus milik "
-                + session.getMahasiswaAktif().getNama());
+        Label lblSub = new Label("Visualisasi hanya transaksi diproses milik "
+                + session.getMahasiswaAktif().getNama()
+                + " | Tercatat: pemasukan Rp " + String.format("%,.0f", totalMasukTercatat)
+                + ", pengeluaran Rp " + String.format("%,.0f", totalKeluarTercatat));
         lblSub.getStyleClass().add("page-subtitle");
 
         // Baris Grafik (BarChart & PieChart)
@@ -81,6 +93,9 @@ public class FeaturePages {
 
         Map<String, double[]> perTanggal = new HashMap<>();
         for (Transaksi t : daftar) {
+            if (!t.isSudahDiproses()) {
+                continue;
+            }
             perTanggal.putIfAbsent(t.getTanggal(), new double[]{0, 0});
             if (t instanceof Pemasukan) {
                 perTanggal.get(t.getTanggal())[0] += t.getNominal();
@@ -111,7 +126,7 @@ public class FeaturePages {
 
         Map<String, Double> perKategori = new HashMap<>();
         for (Transaksi t : daftar) {
-            if (t instanceof Pengeluaran) {
+            if (t.isSudahDiproses() && t instanceof Pengeluaran) {
                 String kat = ((Pengeluaran) t).getKategori();
                 perKategori.put(kat, perKategori.getOrDefault(kat, 0.0) + t.getNominal());
             }
@@ -132,7 +147,7 @@ public class FeaturePages {
         VBox cardSurplus = new VBox(6);
         cardSurplus.getStyleClass().add("card");
         HBox.setHgrow(cardSurplus, Priority.ALWAYS);
-        Label lSurTitle = new Label("Total Surplus / Selisih");
+        Label lSurTitle = new Label("Surplus Transaksi Diproses");
         lSurTitle.getStyleClass().add("stat-label");
         Label lSurVal = new Label((surplus >= 0 ? "+" : "-") + "Rp " + String.format("%,.0f", Math.abs(surplus)));
         lSurVal.getStyleClass().add(surplus >= 0 ? "stat-value-income" : "stat-value-expense");

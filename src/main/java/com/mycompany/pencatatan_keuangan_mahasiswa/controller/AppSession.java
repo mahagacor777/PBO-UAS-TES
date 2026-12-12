@@ -1,5 +1,13 @@
-package com.mycompany.pencatatan_keuangan_mahasiswa;
+package com.mycompany.pencatatan_keuangan_mahasiswa.controller;
 
+import com.mycompany.pencatatan_keuangan_mahasiswa.logic.Dompet;
+import com.mycompany.pencatatan_keuangan_mahasiswa.logic.FileManager;
+import com.mycompany.pencatatan_keuangan_mahasiswa.logic.KeuanganException;
+import com.mycompany.pencatatan_keuangan_mahasiswa.logic.Mahasiswa;
+import com.mycompany.pencatatan_keuangan_mahasiswa.logic.Pemasukan;
+import com.mycompany.pencatatan_keuangan_mahasiswa.logic.Pencatatan_keuangan_mahasiswa;
+import com.mycompany.pencatatan_keuangan_mahasiswa.logic.Pengeluaran;
+import com.mycompany.pencatatan_keuangan_mahasiswa.logic.Transaksi;
 import java.io.File;
 import java.io.FileWriter;
 import java.io.IOException;
@@ -177,7 +185,7 @@ public class AppSession {
     public double getTotalPemasukanUser() {
         double total = 0;
         for (Transaksi t : getTransaksiUserAktif()) {
-            if (t instanceof Pemasukan) {
+            if (t instanceof Pemasukan && t.isSudahDiproses()) {
                 total += t.getNominal();
             }
         }
@@ -187,7 +195,7 @@ public class AppSession {
     public double getTotalPengeluaranUser() {
         double total = 0;
         for (Transaksi t : getTransaksiUserAktif()) {
-            if (t instanceof Pengeluaran) {
+            if (t instanceof Pengeluaran && t.isSudahDiproses()) {
                 total += t.getNominal();
             }
         }
@@ -196,6 +204,34 @@ public class AppSession {
 
     public double getSaldoDompetUser() {
         return isLoggedIn() ? mahasiswaAktif.getDompet().getSaldo() : 0.0;
+    }
+
+    public double getSaldoAwalDompetUser() {
+        return isLoggedIn() ? mahasiswaAktif.getDompet().getSaldoAwal() : 0.0;
+    }
+
+    public boolean isSaldoAwalDompetDidefinisikan() {
+        return isLoggedIn() && mahasiswaAktif.getDompet().isSaldoAwalDidefinisikan();
+    }
+
+    public double getTotalPemasukanTercatatUser() {
+        double total = 0;
+        for (Transaksi t : getTransaksiUserAktif()) {
+            if (t instanceof Pemasukan) {
+                total += t.getNominal();
+            }
+        }
+        return total;
+    }
+
+    public double getTotalPengeluaranTercatatUser() {
+        double total = 0;
+        for (Transaksi t : getTransaksiUserAktif()) {
+            if (t instanceof Pengeluaran) {
+                total += t.getNominal();
+            }
+        }
+        return total;
     }
 
     public Transaksi tambahTransaksi(String tipe, String tanggal, double nominal, String keterangan, String detail)

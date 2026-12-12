@@ -2,9 +2,11 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
-package com.mycompany.pencatatan_keuangan_mahasiswa;
+package com.mycompany.pencatatan_keuangan_mahasiswa.logic;
 
 import java.io.Serializable;
+import java.io.ObjectInputStream;
+import java.io.IOException;
 
 /**
  *
@@ -22,6 +24,7 @@ public abstract class Transaksi implements Serializable {
     private String keterangan;
     private String pemilikNpm;
     private boolean sudahDiproses;
+    private boolean sudahDiprosesAsosiasi;
     
 
     // Variabel static untuk menghitung jumlah objek transaksi
@@ -41,6 +44,7 @@ public abstract class Transaksi implements Serializable {
         setKeterangan(keterangan);
         this.pemilikNpm = pemilikNpm;
         this.sudahDiproses = false;
+        this.sudahDiprosesAsosiasi = false;
 
         // Setiap objek Transaksi dibuat, counter bertambah
         jumlahTransaksi++;
@@ -103,11 +107,26 @@ public abstract class Transaksi implements Serializable {
     }
 
     public boolean isSudahDiproses() {
-        return sudahDiproses;
+        return sudahDiprosesAsosiasi || sudahDiproses;
     }
 
     public void setSudahDiproses(boolean sudahDiproses) {
-        this.sudahDiproses = sudahDiproses;
+        if (sudahDiproses) {
+            tandaiSudahDiprosesAsosiasi();
+        }
+    }
+
+    public void tandaiSudahDiprosesAsosiasi() {
+        this.sudahDiproses = true;
+        this.sudahDiprosesAsosiasi = true;
+    }
+
+    private void readObject(ObjectInputStream input)
+            throws IOException, ClassNotFoundException {
+        input.defaultReadObject();
+        if (!sudahDiprosesAsosiasi) {
+            sudahDiprosesAsosiasi = sudahDiproses;
+        }
     }
 
     public boolean milikMahasiswa(String npm) {

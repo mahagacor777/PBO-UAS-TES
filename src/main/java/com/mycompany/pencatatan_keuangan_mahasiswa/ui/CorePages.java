@@ -1,5 +1,12 @@
-package com.mycompany.pencatatan_keuangan_mahasiswa;
+package com.mycompany.pencatatan_keuangan_mahasiswa.ui;
 
+import com.mycompany.pencatatan_keuangan_mahasiswa.controller.AppSession;
+import com.mycompany.pencatatan_keuangan_mahasiswa.logic.KeuanganException;
+import com.mycompany.pencatatan_keuangan_mahasiswa.logic.Mahasiswa;
+import com.mycompany.pencatatan_keuangan_mahasiswa.logic.Pemasukan;
+import com.mycompany.pencatatan_keuangan_mahasiswa.logic.Pencatatan_keuangan_mahasiswa;
+import com.mycompany.pencatatan_keuangan_mahasiswa.logic.Pengeluaran;
+import com.mycompany.pencatatan_keuangan_mahasiswa.logic.Transaksi;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.function.Consumer;
@@ -47,6 +54,10 @@ public class CorePages {
         double saldo = session.getSaldoDompetUser();
         double pemasukan = session.getTotalPemasukanUser();
         double pengeluaran = session.getTotalPengeluaranUser();
+        double pemasukanTercatat = session.getTotalPemasukanTercatatUser();
+        double pengeluaranTercatat = session.getTotalPengeluaranTercatatUser();
+        double saldoAwal = session.getSaldoAwalDompetUser();
+        boolean saldoAwalDidefinisikan = session.isSaldoAwalDompetDidefinisikan();
         ArrayList<Transaksi> daftar = session.getTransaksiUserAktif();
 
         Label lblGreeting = new Label("Selamat Datang, " + user.getNama() + " | NPM " + user.getNpm());
@@ -56,9 +67,12 @@ public class CorePages {
 
         // 3 Kartu Ringkasan
         HBox rowKartu = new HBox(14);
-        VBox cardSaldo = buatKartu("Saldo Dompet (Composition)", String.format("Rp %,.0f", saldo), "stat-value-primary");
-        VBox cardMasuk = buatKartu("Total Pemasukan", String.format("Rp %,.0f", pemasukan), "stat-value-income");
-        VBox cardKeluar = buatKartu("Total Pengeluaran", String.format("Rp %,.0f", pengeluaran), "stat-value-expense");
+        VBox cardSaldo = buatKartu("Saldo Dompet (Saldo Awal + Mutasi Diproses)",
+                String.format("Rp %,.0f", saldo), "stat-value-primary");
+        VBox cardMasuk = buatKartu("Pemasukan Diproses",
+                String.format("Rp %,.0f", pemasukan), "stat-value-income");
+        VBox cardKeluar = buatKartu("Pengeluaran Diproses",
+                String.format("Rp %,.0f", pengeluaran), "stat-value-expense");
         HBox.setHgrow(cardSaldo, Priority.ALWAYS);
         HBox.setHgrow(cardMasuk, Priority.ALWAYS);
         HBox.setHgrow(cardKeluar, Priority.ALWAYS);
@@ -88,6 +102,16 @@ public class CorePages {
         Label lblJumlahTx = new Label("Total Transaksi Anda: " + daftar.size());
         lblJumlahTx.getStyleClass().add("page-subtitle");
         bannerKondisi.getChildren().addAll(lblKondisiTitle, lblBadgeKondisi, lblJumlahTx);
+
+        Label lblPenjelasanSaldo = new Label(saldoAwalDidefinisikan
+                ? "Saldo awal Rp " + String.format("%,.0f", saldoAwal)
+                        + " + mutasi diproses Rp " + String.format("%,.0f", pemasukan - pengeluaran)
+                : "Saldo awal data legacy tidak diketahui; saldo saat ini berasal dari data lama.");
+        lblPenjelasanSaldo.getStyleClass().add("page-subtitle");
+        Label lblRekapTercatat = new Label("Tercatat (belum tentu diproses): Pemasukan Rp "
+                + String.format("%,.0f", pemasukanTercatat) + " | Pengeluaran Rp "
+                + String.format("%,.0f", pengeluaranTercatat));
+        lblRekapTercatat.getStyleClass().add("page-subtitle");
 
         // Dua kolom bawah: Aktivitas Terakhir & Aksi Cepat
         HBox rowBawah = new HBox(14);
@@ -153,7 +177,8 @@ public class CorePages {
         cardAksi.getChildren().addAll(lblAksi, btnTambah, btnRiwayat, btnAssoc, btnStatistik, btnLaporan);
 
         rowBawah.getChildren().addAll(cardAktivitas, cardAksi);
-        root.getChildren().addAll(lblGreeting, lblSub, rowKartu, bannerKondisi, rowBawah);
+        root.getChildren().addAll(lblGreeting, lblSub, rowKartu, lblPenjelasanSaldo,
+                lblRekapTercatat, bannerKondisi, rowBawah);
         return root;
     }
 

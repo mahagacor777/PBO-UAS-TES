@@ -1,5 +1,8 @@
-package com.mycompany.pencatatan_keuangan_mahasiswa;
+package com.mycompany.pencatatan_keuangan_mahasiswa.logic;
 
+import com.mycompany.pencatatan_keuangan_mahasiswa.controller.CetakLaporan;
+import com.mycompany.pencatatan_keuangan_mahasiswa.controller.TransaksiAssociation;
+import com.mycompany.pencatatan_keuangan_mahasiswa.controller.ValidasiTransaksi;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.InputMismatchException;
@@ -33,10 +36,10 @@ public class Pencatatan_keuangan_mahasiswa {
     static Scanner input = new Scanner(System.in);
 
     // 1. COLLECTION FRAMEWORK: ArrayList untuk daftar transaksi
-    static ArrayList<Transaksi> daftarTransaksi = new ArrayList<>();
+    public static ArrayList<Transaksi> daftarTransaksi = new ArrayList<>();
 
     // 2. COLLECTION FRAMEWORK: HashMap untuk data mahasiswa/anggota (Key = NPM, Value = Objek Mahasiswa)
-    static HashMap<String, Mahasiswa> dataMahasiswa = new HashMap<>();
+    public static HashMap<String, Mahasiswa> dataMahasiswa = new HashMap<>();
 
     // Konteks user yang sedang aktif login (mode CLI)
     static Mahasiswa mahasiswaLogin = null;
@@ -200,7 +203,24 @@ public class Pencatatan_keuangan_mahasiswa {
                 : dataMahasiswa.keySet().stream().findFirst().orElse(null);
 
         for (Mahasiswa m : dataMahasiswa.values()) {
-            m.getDompet(); // Memicu lazy-init Dompet jika null dari .ser lama
+            Dompet dompetMahasiswa = m.getDompet();
+            if (!dompetMahasiswa.isSaldoAwalDidefinisikan()) {
+                double netDiproses = 0.0;
+                for (Transaksi t : daftarTransaksi) {
+                    if (t.milikMahasiswa(m.getNpm()) && t.isSudahDiproses()) {
+                        if (t instanceof Pemasukan) {
+                            netDiproses += t.getNominal();
+                        } else if (t instanceof Pengeluaran) {
+                            netDiproses -= t.getNominal();
+                        }
+                    }
+                }
+
+                double saldoAwalTerdeteksi = dompetMahasiswa.getSaldo() - netDiproses;
+                if (saldoAwalTerdeteksi >= 0.0) {
+                    dompetMahasiswa.setSaldoAwal(saldoAwalTerdeteksi);
+                }
+            }
         }
 
         if (npmDefault != null) {
@@ -213,10 +233,6 @@ public class Pencatatan_keuangan_mahasiswa {
             }
             if (dimigrasi > 0) {
                 System.out.println("[MIGRASI] " + dimigrasi + " transaksi lama tanpa pemilik diarahkan ke NPM " + npmDefault + ".");
-            }
-            Mahasiswa mDefault = dataMahasiswa.get(npmDefault);
-            if (mDefault != null && mDefault.getDompet().getSaldo() == 0.0 && dompet.getSaldo() > 0.0) {
-                mDefault.getDompet().setSaldo(dompet.getSaldo());
             }
         }
     }
@@ -594,29 +610,50 @@ public class Pencatatan_keuangan_mahasiswa {
                 throw new KeuanganException("Belum ada data transaksi milik Anda untuk kalkulasi statistik!");
             }
 
-            double totalPemasukan = 0;
-            double totalPengeluaran = 0;
+            double totalPemasukanTercatat = 0;
+            double totalPengeluaranTercatat = 0;
+            double totalPemasukanDiproses = 0;
+            double totalPengeluaranDiproses = 0;
 
             for (int i = 0; i < daftarMilikUser.size(); i++) {
                 Transaksi t = daftarMilikUser.get(i);
                 if (t instanceof Pemasukan) {
-                    totalPemasukan += t.getNominal();
+                    totalPemasukanTercatat += t.getNominal();
+                    if (t.isSudahDiproses()) {
+                        totalPemasukanDiproses += t.getNominal();
+                    }
                 } else if (t instanceof Pengeluaran) {
-                    totalPengeluaran += t.getNominal();
+                    totalPengeluaranTercatat += t.getNominal();
+                    if (t.isSudahDiproses()) {
+                        totalPengeluaranDiproses += t.getNominal();
+                    }
                 }
             }
 
             double saldoDompet = (mahasiswaLogin != null)
                     ? mahasiswaLogin.getDompet().getSaldo()
-                    : (totalPemasukan - totalPengeluaran);
+                    : (totalPemasukanDiproses - totalPengeluaranDiproses);
 
             System.out.println();
             System.out.println("==============================================");
             System.out.println("              STATISTIK KEUANGAN              ");
             System.out.println("==============================================");
-            System.out.printf("Total Pemasukan   : Rp%,.0f%n", totalPemasukan);
-            System.out.printf("Total Pengeluaran : Rp%,.0f%n", totalPengeluaran);
+            System.out.printf("Pemasukan Tercatat : Rp%,.0f%n", totalPemasukanTercatat);
+            System.out.printf("Pengeluaran Tercatat: Rp%,.0f%n", totalPengeluaranTercatat);
+            System.out.printf("Pemasukan Diproses : Rp%,.0f%n", totalPemasukanDiproses);
+            System.out.printf("Pengeluaran Diproses: Rp%,.0f%n", totalPengeluaranDiproses);
             System.out.printf("Saldo Dompet      : Rp%,.0f%n", saldoDompet);
+            if (mahasiswaLogin != null) {
+                Dompet dompetMahasiswa = mahasiswaLogin.getDompet();
+                if (dompetMahasiswa.isSaldoAwalDidefinisikan()) {
+                    System.out.printf("Saldo Awal        : Rp%,.0f%n",
+                            dompetMahasiswa.getSaldoAwal());
+                } else {
+                    System.out.println("Saldo Awal        : tidak diketahui (data legacy)");
+                }
+                System.out.printf("Mutasi Diproses   : Rp%,.0f%n",
+                        totalPemasukanDiproses - totalPengeluaranDiproses);
+            }
             System.out.println("----------------------------------------------");
 
             if (saldoDompet > 0) {

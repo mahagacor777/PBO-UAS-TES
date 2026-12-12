@@ -1,5 +1,12 @@
-package com.mycompany.pencatatan_keuangan_mahasiswa;
+package com.mycompany.pencatatan_keuangan_mahasiswa.controller;
 
+import com.mycompany.pencatatan_keuangan_mahasiswa.logic.Dompet;
+import com.mycompany.pencatatan_keuangan_mahasiswa.logic.KeuanganException;
+import com.mycompany.pencatatan_keuangan_mahasiswa.logic.Mahasiswa;
+import com.mycompany.pencatatan_keuangan_mahasiswa.logic.Pemasukan;
+import com.mycompany.pencatatan_keuangan_mahasiswa.logic.Pencatatan_keuangan_mahasiswa;
+import com.mycompany.pencatatan_keuangan_mahasiswa.logic.Pengeluaran;
+import com.mycompany.pencatatan_keuangan_mahasiswa.logic.Transaksi;
 /**
  * Demonstrates Association between Mahasiswa (entity) and Transaksi (action).
  * Memproses transaksi milik mahasiswa tertentu ke Dompet pribadi mahasiswa tersebut,
@@ -50,19 +57,15 @@ public class TransaksiAssociation {
         if (transaksi instanceof Pemasukan) {
             dompetMahasiswa.deposit(transaksi.getNominal());
         } else if (transaksi instanceof Pengeluaran) {
-            if (transaksi.getNominal() > dompetMahasiswa.getSaldo()) {
-                throw new KeuanganException(
-                        "Saldo dompet " + mahasiswa.getNama() + " (Rp"
-                        + String.format("%,.0f", dompetMahasiswa.getSaldo())
-                        + ") tidak mencukupi untuk pengeluaran Rp"
-                        + String.format("%,.0f", transaksi.getNominal()) + "."
-                );
-            }
             dompetMahasiswa.withdraw(transaksi.getNominal());
+        } else {
+            throw new KeuanganException(
+                    "Jenis transaksi ID " + transaksi.getId() + " tidak didukung oleh association."
+            );
         }
 
         // Tandai sudah diproses agar tidak bisa diproses ulang secara ganda
-        transaksi.setSudahDiproses(true);
+        transaksi.tandaiSudahDiprosesAsosiasi();
 
         // Sinkronkan dompet sistem aktif agar kompatibel dengan file data_dompet.ser
         Pencatatan_keuangan_mahasiswa.dompet.setSaldo(dompetMahasiswa.getSaldo());

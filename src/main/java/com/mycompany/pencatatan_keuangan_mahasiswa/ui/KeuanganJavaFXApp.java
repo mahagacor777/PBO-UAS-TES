@@ -1,8 +1,10 @@
-package com.mycompany.pencatatan_keuangan_mahasiswa;
+package com.mycompany.pencatatan_keuangan_mahasiswa.ui;
 
 import java.net.URL;
 import java.util.EnumMap;
 import java.util.Map;
+import com.mycompany.pencatatan_keuangan_mahasiswa.controller.AppSession;
+import com.mycompany.pencatatan_keuangan_mahasiswa.logic.Mahasiswa;
 import javafx.application.Application;
 import javafx.geometry.Pos;
 import javafx.geometry.Rectangle2D;
@@ -71,7 +73,8 @@ public class KeuanganJavaFXApp extends Application {
     }
 
     private void pasangStylesheet(Scene scene) {
-        URL cssUrl = KeuanganJavaFXApp.class.getResource("style.css");
+        URL cssUrl = KeuanganJavaFXApp.class.getResource(
+                "/com/mycompany/pencatatan_keuangan_mahasiswa/style.css");
         if (cssUrl != null) {
             scene.getStylesheets().add(cssUrl.toExternalForm());
         }

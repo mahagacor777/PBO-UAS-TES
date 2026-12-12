@@ -60,3 +60,29 @@
 [2026-12-12 16:59:26] LOGIN GUI: Chalilaika Novikri (NPM=2517051026)
 [2026-12-12 17:03:14] LOGOUT GUI: Chalilaika Novikri (2517051026)
 [2026-12-12 17:03:21] LOGIN GUI: Chalilaika Novikri (NPM=2517051026)
+[2026-12-12 19:35:46] Aplikasi GUI JavaFX (12 Halaman) dimulai.
+[2026-12-12 19:36:00] LOGIN GUI: Chalilaika Novikri (NPM=2517051026)
+[2026-12-12 19:41:03] Aplikasi GUI JavaFX (12 Halaman) dimulai.
+[2026-12-12 19:41:36] LOGIN GUI: Chalilaika Novikri (NPM=2517051026)
+[2026-12-12 19:42:19] PROFIL GUI: Ganti password oleh NPM=2517051026
+[2026-12-12 19:42:21] LOGOUT GUI: Chalilaika Novikri (2517051026)
+[2026-12-12 19:42:24] LOGIN GUI: Chalilaika Novikri (NPM=2517051026)
+[2026-12-12 19:42:36] LOGOUT GUI: Chalilaika Novikri (2517051026)
+[2026-12-12 19:43:46] REGISTRASI GUI: Akun baru Fajromog (NPM=2517051034)
+[2026-12-12 19:44:02] LOGIN GUI: Fajromog (NPM=2517051034)
+[2026-12-12 19:44:20] LOGOUT GUI: Fajromog (2517051034)
+[2026-12-12 21:32:05] Aplikasi GUI JavaFX (12 Halaman) dimulai.
+[2026-12-12 21:32:13] LOGIN GUI: Chalilaika Novikri (NPM=2517051026)
+[2026-12-12 21:35:22] GUI TAMBAH PENGELUARAN: ID=12, NPM=2517051026, Rp26.000
+[2026-12-12 21:35:43] SERIALIZATION: Semua data berhasil disimpan ke file .ser
+[2026-12-12 21:35:43] GUI ASSOCIATION: Chalilaika Novikri (NPM=2517051026) -> Transaksi ID=1
+[2026-12-12 21:37:56] SERIALIZATION: Semua data berhasil disimpan ke file .ser
+[2026-12-12 21:37:56] GUI ASSOCIATION: Chalilaika Novikri (NPM=2517051026) -> Transaksi ID=12
+[2026-12-12 21:40:06] Aplikasi GUI JavaFX (12 Halaman) dimulai.
+[2026-12-12 21:40:11] LOGIN GUI: Chalilaika Novikri (NPM=2517051026)
+[2026-12-12 21:51:31] LOGOUT GUI: Chalilaika Novikri (2517051026)
+[2026-12-12 22:02:32] Aplikasi GUI JavaFX (12 Halaman) dimulai.
+[2026-12-12 22:02:37] LOGIN GUI: Chalilaika Novikri (NPM=2517051026)
+[2026-12-12 22:03:16] GUI TAMBAH PEMASUKAN: ID=13, NPM=2517051026, Rp500.000
+[2026-12-12 22:03:46] SERIALIZATION: Semua data berhasil disimpan ke file .ser
+[2026-12-12 22:03:46] GUI ASSOCIATION: Chalilaika Novikri (NPM=2517051026) -> Transaksi ID=13
