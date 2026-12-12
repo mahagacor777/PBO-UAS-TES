@@ -1,15 +1,20 @@
 package com.mycompany.pencatatan_keuangan_mahasiswa.ui;
 
+import java.io.IOException;
 import java.net.URL;
 import java.util.EnumMap;
 import java.util.Map;
 import com.mycompany.pencatatan_keuangan_mahasiswa.controller.AppSession;
 import com.mycompany.pencatatan_keuangan_mahasiswa.logic.Mahasiswa;
 import javafx.application.Application;
+import javafx.fxml.FXMLLoader;
 import javafx.geometry.Pos;
 import javafx.geometry.Rectangle2D;
 import javafx.scene.Node;
+import javafx.scene.Parent;
 import javafx.scene.Scene;
+import javafx.scene.control.Alert;
+import javafx.scene.control.Alert.AlertType;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
@@ -202,7 +207,7 @@ public class KeuanganJavaFXApp extends Application {
                 konten = CorePages.buatHalamanDashboard(session, this::navigateTo);
                 break;
             case TAMBAH_TRANSAKSI:
-                konten = CorePages.buatHalamanTambahTransaksi(session, this::navigateTo);
+                konten = muatFormTambahTransaksiFXML();
                 break;
             case DAFTAR_TRANSAKSI:
                 konten = CorePages.buatHalamanDaftarTransaksi(session, this::navigateTo);
@@ -238,6 +243,7 @@ public class KeuanganJavaFXApp extends Application {
         contentScroll.setFitToHeight(true);
         contentScroll.setStyle("-fx-background-color: #F8FAFC; -fx-background: #F8FAFC;");
         shellRoot.setCenter(contentScroll);
+        primaryStage.setScene(sceneShell);
 
         // Highlight menu aktif di sidebar
         AppSession.Page highlightTarget = (page == AppSession.Page.DETAIL_TRANSAKSI)
@@ -250,7 +256,54 @@ public class KeuanganJavaFXApp extends Application {
         }
 
         refreshShellHeader();
-        primaryStage.setScene(sceneShell);
+    }
+
+    private Node muatFormTambahTransaksiFXML() {
+        try {
+            URL fxmlUrl = getClass().getResource(
+                    "/com/mycompany/pencatatan_keuangan_mahasiswa/FormTambahTransaksi.fxml");
+            if (fxmlUrl == null) {
+                throw new IOException("File FormTambahTransaksi.fxml tidak ditemukan.");
+            }
+
+            FXMLLoader loader = new FXMLLoader(fxmlUrl);
+            Parent root = loader.load();
+            FormTambahTransaksiController controller = loader.getController();
+            if (controller == null) {
+                throw new NullPointerException(
+                        "Controller FormTambahTransaksi.fxml tidak tersedia.");
+            }
+
+            controller.setSession(session);
+            controller.setNavigator(this::navigateTo);
+            controller.setRefreshShell(this::refreshShellHeader);
+            return root;
+        } catch (IOException ex) {
+            tampilkanKesalahanFXML(ex);
+        } catch (NullPointerException ex) {
+            tampilkanKesalahanFXML(ex);
+        } catch (IllegalStateException ex) {
+            tampilkanKesalahanFXML(ex);
+        }
+        return buatFallbackFXML();
+    }
+
+    private void tampilkanKesalahanFXML(Exception ex) {
+        Alert alert = new Alert(AlertType.ERROR);
+        alert.setTitle("Gagal Memuat Formulir FXML");
+        alert.setHeaderText("Formulir tidak dapat ditampilkan.");
+        alert.setContentText(ex.getMessage());
+        alert.showAndWait();
+    }
+
+    private Node buatFallbackFXML() {
+        VBox fallback = new VBox(10);
+        fallback.getStyleClass().add("page-container");
+        Label error = new Label(
+                "Formulir FXML gagal dimuat. Kembali ke dashboard atau coba lagi.");
+        error.getStyleClass().add("badge-danger");
+        fallback.getChildren().add(error);
+        return fallback;
     }
 
     private void refreshShellHeader() {

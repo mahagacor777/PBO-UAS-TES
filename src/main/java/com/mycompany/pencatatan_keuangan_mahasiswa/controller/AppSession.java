@@ -244,7 +244,8 @@ public class AppSession {
         Pencatatan_keuangan_mahasiswa.validasiString("Keterangan", keterangan);
         Pencatatan_keuangan_mahasiswa.validasiString("Kategori / Sumber", detail);
 
-        int idBaru = Pencatatan_keuangan_mahasiswa.daftarTransaksi.size() + 1;
+        int idBaru = Pencatatan_keuangan_mahasiswa.generateNextIdForMahasiswa(
+                mahasiswaAktif.getNpm());
         Transaksi tx;
         if ("Pemasukan".equalsIgnoreCase(tipe)) {
             tx = new Pemasukan(idBaru, tanggal.trim(), nominal, keterangan.trim(), detail.trim(), mahasiswaAktif.getNpm());
@@ -307,7 +308,6 @@ public class AppSession {
 
         if (txList != null) {
             Pencatatan_keuangan_mahasiswa.daftarTransaksi = txList;
-            Transaksi.resetJumlahTransaksi(txList.size());
         }
         if (mhsMap != null) {
             Pencatatan_keuangan_mahasiswa.dataMahasiswa = mhsMap;

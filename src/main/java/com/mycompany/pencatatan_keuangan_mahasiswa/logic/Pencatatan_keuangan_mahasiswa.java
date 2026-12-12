@@ -155,8 +155,6 @@ public class Pencatatan_keuangan_mahasiswa {
         ArrayList<Transaksi> transaksiDariFile = FileManager.muatTransaksi();
         if (transaksiDariFile != null) {
             daftarTransaksi = transaksiDariFile;
-            // Reset static counter karena constructor tidak dipanggil saat deserialization
-            Transaksi.resetJumlahTransaksi(daftarTransaksi.size());
             dataTermuat = true;
         }
 
@@ -235,6 +233,38 @@ public class Pencatatan_keuangan_mahasiswa {
                 System.out.println("[MIGRASI] " + dimigrasi + " transaksi lama tanpa pemilik diarahkan ke NPM " + npmDefault + ".");
             }
         }
+
+        int idDinormalisasi = normalisasiIdTransaksiPerMahasiswa();
+        if (idDinormalisasi > 0) {
+            System.out.println("[MIGRASI] " + idDinormalisasi
+                    + " ID transaksi dinormalisasi menjadi urutan 1..n per mahasiswa.");
+            FileManager.simpanTransaksi(daftarTransaksi);
+        }
+    }
+
+    /**
+     * Menormalisasi ID transaksi menjadi 1..n berdasarkan urutan daftar
+     * untuk setiap NPM pemilik. Transaksi yang belum memiliki pemilik
+     * harus dimigrasikan terlebih dahulu sebelum method ini dipanggil.
+     */
+    public static int normalisasiIdTransaksiPerMahasiswa() {
+        HashMap<String, Integer> nextIdPerNpm = new HashMap<>();
+        int jumlahDiubah = 0;
+
+        for (Transaksi transaksi : daftarTransaksi) {
+            String npm = transaksi.getPemilikNpm();
+            if (npm == null || npm.trim().isEmpty()) {
+                continue;
+            }
+
+            int idBaru = nextIdPerNpm.getOrDefault(npm, 0) + 1;
+            if (transaksi.getId() != idBaru) {
+                transaksi.setId(idBaru);
+                jumlahDiubah++;
+            }
+            nextIdPerNpm.put(npm, idBaru);
+        }
+        return jumlahDiubah;
     }
 
     /**
@@ -274,12 +304,30 @@ public class Pencatatan_keuangan_mahasiswa {
         if (npm == null) {
             return hasil;
         }
+
         for (Transaksi t : daftarTransaksi) {
             if (t.milikMahasiswa(npm)) {
                 hasil.add(t);
             }
         }
         return hasil;
+    }
+
+    /**
+     * Menghasilkan ID transaksi berikutnya untuk satu mahasiswa.
+     * ID dihitung dari nilai maksimum transaksi milik NPM tersebut,
+     * bukan dari jumlah seluruh transaksi lintas mahasiswa.
+     */
+    public static int generateNextIdForMahasiswa(String npm) throws KeuanganException {
+        validasiString("NPM pemilik transaksi", npm);
+
+        int maxId = 0;
+        for (Transaksi transaksi : daftarTransaksi) {
+            if (transaksi.milikMahasiswa(npm)) {
+                maxId = Math.max(maxId, transaksi.getId());
+            }
+        }
+        return maxId + 1;
     }
 
     /**
@@ -365,8 +413,8 @@ public class Pencatatan_keuangan_mahasiswa {
             throw new KeuanganException("Tipe transaksi [" + tipe + "] tidak valid! Hanya diperbolehkan 1 atau 2.");
         }
 
-        // Generate ID berdasarkan ukuran ArrayList saat ini (.size())
-        int id = daftarTransaksi.size() + 1;
+        String npmPemilik = (mahasiswaLogin != null) ? mahasiswaLogin.getNpm() : null;
+        int id = generateNextIdForMahasiswa(npmPemilik);
 
         System.out.print("Tanggal (YYYY-MM-DD): ");
         String tanggal = input.nextLine();
@@ -407,7 +455,6 @@ public class Pencatatan_keuangan_mahasiswa {
             }
 
             // Menambahkan objek Pengeluaran ke ArrayList milik mahasiswaLogin
-            String npmPemilik = (mahasiswaLogin != null) ? mahasiswaLogin.getNpm() : null;
             Pengeluaran pengeluaran = new Pengeluaran(id, tanggal, nominal, keterangan, kategori, npmPemilik);
             pengeluaran.prosesSpesifik();
             daftarTransaksi.add(pengeluaran);
@@ -440,7 +487,6 @@ public class Pencatatan_keuangan_mahasiswa {
             }
 
             // Menambahkan objek Pemasukan ke ArrayList milik mahasiswaLogin
-            String npmPemilik = (mahasiswaLogin != null) ? mahasiswaLogin.getNpm() : null;
             Pemasukan pemasukan = new Pemasukan(id, tanggal, nominal, keterangan, sumber, npmPemilik);
             pemasukan.prosesSpesifik();
             daftarTransaksi.add(pemasukan);
@@ -852,9 +898,9 @@ public class Pencatatan_keuangan_mahasiswa {
             input.nextLine();
 
             Transaksi transaksiDipilih = null;
-            for (int i = 0; i < daftarTransaksi.size(); i++) {
-                if (daftarTransaksi.get(i).cari(idTransaksi)) {
-                    transaksiDipilih = daftarTransaksi.get(i);
+            for (int i = 0; i < transaksiMilikUser.size(); i++) {
+                if (transaksiMilikUser.get(i).cari(idTransaksi)) {
+                    transaksiDipilih = transaksiMilikUser.get(i);
                     break;
                 }
             }
