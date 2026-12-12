@@ -1,4 +1,4 @@
-/*
+/* 
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
@@ -11,9 +11,9 @@ package com.mycompany.pencatatan_keuangan_mahasiswa;
 
 
 
-public class Pemasukan extends Transaksi {
+public class Pemasukan extends Transaksi implements ValidasiTransaksi,CetakLaporan{
 
-    
+    private static final long serialVersionUID = 1L;
     
     private String sumber;
 
@@ -26,13 +26,23 @@ public class Pemasukan extends Transaksi {
             double nominal,
             String keterangan,
             String sumber) {
+        this(id, tanggal, nominal, keterangan, sumber, null);
+    }
+
+    public Pemasukan(
+            int id,
+            String tanggal,
+            double nominal,
+            String keterangan,
+            String sumber,
+            String pemilikNpm) {
 
         /*
          * SUPER digunakan untuk memanggil constructor
         
          
          */
-        super(id, tanggal, nominal, keterangan);
+        super(id, tanggal, nominal, keterangan, pemilikNpm);
 
         /*
          * Setelah atribut milik superclass diproses,
@@ -76,7 +86,22 @@ public class Pemasukan extends Transaksi {
         }
     }
 
-
+    @Override
+    public void prosesSpesifik() {
+        System.out.println("[INFO] Memproses data Pemasukan dari sumber: " + sumber);
+        
+    }
+    
+    @Override
+    public boolean validasiNominalData() {
+        System.out.println("[VALIDASI] Pemasukan ID " + getId() + " valid dengan nominal: Rp" + getNominal());
+        return getNominal() > 0;
+    }
+    
+    @Override
+    public void cetakStrukDigital() {
+        System.out.println("[CETAK] Struk Digital Pemasukan berhasil dicetak untuk: " + getKeterangan());
+    }
     
     
      

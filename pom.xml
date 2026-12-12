@@ -8,6 +8,38 @@
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <maven.compiler.release>26</maven.compiler.release>
-        <exec.mainClass>com.mycompany.pencatatan_keuangan_mahasiswa.Pencatatan_keuangan_mahasiswa</exec.mainClass>
+        <javafx.version>21.0.2</javafx.version>
+        <exec.mainClass>com.mycompany.pencatatan_keuangan_mahasiswa.Launcher</exec.mainClass>
     </properties>
+
+    <dependencies>
+        <dependency>
+            <groupId>org.openjfx</groupId>
+            <artifactId>javafx-controls</artifactId>
+            <version>${javafx.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.openjfx</groupId>
+            <artifactId>javafx-fxml</artifactId>
+            <version>${javafx.version}</version>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <resources>
+            <resource>
+                <directory>src/main/resources</directory>
+            </resource>
+        </resources>
+        <plugins>
+            <plugin>
+                <groupId>org.openjfx</groupId>
+                <artifactId>javafx-maven-plugin</artifactId>
+                <version>0.0.8</version>
+                <configuration>
+                    <mainClass>com.mycompany.pencatatan_keuangan_mahasiswa.KeuanganJavaFXApp</mainClass>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
 </project>

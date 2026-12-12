@@ -1,0 +1,62 @@
+[2026-11-19 23:57:40] Program dimulai.
+[2026-11-19 23:57:55] SERIALIZATION: Semua data berhasil disimpan ke file .ser
+[2026-11-19 23:58:07] SERIALIZATION: Semua data berhasil disimpan ke file .ser
+[2026-11-19 23:58:07] Program ditutup. Semua data di-serialize ke file.
+[2026-11-20 00:26:43] Program dimulai.
+[2026-11-20 00:27:21] TAMBAH PENGELUARAN: ID=5, makanan ringan, Rp25000.0, Kategori=Makanan
+[2026-11-20 00:28:06] TAMBAH MAHASISWA: NPM=2517051026, Nama=Chalilaika Novikri, Jurusan=Ilmu Komputer
+[2026-11-20 00:28:27] SERIALIZATION: Semua data berhasil disimpan ke file .ser
+[2026-11-20 00:28:27] Program ditutup. Semua data di-serialize ke file.
+[2026-11-20 00:38:06] Program dimulai.
+[2026-11-20 17:15:45] Program dimulai.
+[2026-11-20 17:16:38] TAMBAH PENGELUARAN: ID=6, beli ayam 1,5 kg, beli bumbu baut rica rica, Rp60000.0, Kategori=Makanan
+[2026-11-20 17:19:05] TAMBAH MAHASISWA: NPM=25170510004, Nama=Habiburahman Al Qomairi, Jurusan=Ilmu Komputer
+[2026-11-20 17:22:59] SERIALIZATION: Semua data berhasil disimpan ke file .ser
+[2026-11-20 17:22:59] Program ditutup. Semua data di-serialize ke file.
+[2026-12-03 12:07:27] Program dimulai.
+[2026-12-03 12:16:16] TAMBAH PENGELUARAN: ID=7, Bayaran piutang dari teman, Rp50000.0, Kategori=Lainnya
+[2026-12-03 12:53:26] SERIALIZATION: Semua data berhasil disimpan ke file .ser
+[2026-12-03 12:53:26] Program ditutup. Semua data di-serialize ke file.
+[2026-12-09 13:16:05] Aplikasi GUI JavaFX dimulai.
+[2026-12-09 13:29:54] Aplikasi GUI JavaFX dimulai.
+[2026-12-09 13:30:31] GUI ASSOCIATION: Habiburahman Al Qomairi -> Transaksi ID=1
+[2026-12-09 13:30:51] GUI ASSOCIATION: Chalilaika Novikri -> Transaksi ID=6
+[2026-12-09 13:30:59] GUI ASSOCIATION: Habiburahman Al Qomairi -> Transaksi ID=1
+[2026-12-09 13:31:05] GUI ASSOCIATION: Habiburahman Al Qomairi -> Transaksi ID=4
+[2026-12-09 13:35:06] GUI ASSOCIATION: Habiburahman Al Qomairi -> Transaksi ID=7
+[2026-12-09 13:35:44] GUI ASSOCIATION: Siti Aisyah -> Transaksi ID=1
+[2026-12-09 13:36:14] SERIALIZATION: Semua data berhasil disimpan ke file .ser
+[2026-12-09 13:36:14] GUI: Semua data disimpan ke file .ser.
+[2026-12-09 13:44:27] Aplikasi GUI JavaFX dimulai.
+[2026-12-09 13:46:51] GUI TAMBAH: Pemasukan ID=8 Rp200000.0
+[2026-12-09 13:47:21] GUI TAMBAH: Pengeluaran ID=9 Rp30000.0
+[2026-12-09 13:48:43] GUI ASSOCIATION: Chalilaika Novikri -> Transaksi ID=6
+[2026-12-09 13:48:57] SERIALIZATION: Semua data berhasil disimpan ke file .ser
+[2026-12-09 13:48:57] GUI: Semua data disimpan ke file .ser.
+[2026-12-10 11:11:35] Aplikasi GUI JavaFX dimulai.
+[2026-12-10 14:05:12] Aplikasi GUI JavaFX dimulai.
+[2026-12-10 14:18:04] Aplikasi GUI JavaFX dimulai.
+[2026-12-10 14:18:46] GUI ASSOCIATION: Habiburahman Al Qomairi -> Transaksi ID=1
+[2026-12-10 14:19:06] GUI ASSOCIATION: Habiburahman Al Qomairi -> Transaksi ID=7
+[2026-12-10 14:45:55] Aplikasi GUI JavaFX dimulai.
+[2026-12-10 15:46:42] Aplikasi GUI JavaFX (12 Halaman) dimulai.
+[2026-12-10 15:46:50] LOGIN GUI: Chalilaika Novikri (NPM=2517051026)
+[2026-12-10 15:48:08] LOGOUT GUI: Chalilaika Novikri (2517051026)
+[2026-12-10 15:49:00] REGISTRASI GUI: Akun baru Ahmad Arief Kurniawan (NPM=2517051070)
+[2026-12-10 15:49:17] LOGIN GUI: Ahmad Arief Kurniawan (NPM=2517051070)
+[2026-12-10 15:49:59] GUI TAMBAH PENGELUARAN: ID=10, NPM=2517051070, Rp18.000
+[2026-12-10 15:51:07] GUI TAMBAH PEMASUKAN: ID=11, NPM=2517051070, Rp10.000.000
+[2026-12-10 15:51:45] SERIALIZATION: Semua data berhasil disimpan ke file .ser
+[2026-12-10 15:51:45] GUI ASSOCIATION: Ahmad Arief Kurniawan (NPM=2517051070) -> Transaksi ID=11
+[2026-12-10 15:51:56] SERIALIZATION: Semua data berhasil disimpan ke file .ser
+[2026-12-10 15:51:56] GUI ASSOCIATION: Ahmad Arief Kurniawan (NPM=2517051070) -> Transaksi ID=10
+[2026-12-10 15:54:03] LOGOUT GUI: Ahmad Arief Kurniawan (2517051070)
+[2026-12-12 16:58:09] Aplikasi GUI JavaFX (12 Halaman) dimulai.
+[2026-12-12 16:58:15] LOGIN GUI: Chalilaika Novikri (NPM=2517051026)
+[2026-12-12 16:59:04] PROFIL GUI: Ganti password oleh NPM=2517051026
+[2026-12-12 16:59:07] LOGOUT GUI: Chalilaika Novikri (2517051026)
+[2026-12-12 16:59:12] LOGIN GUI: Chalilaika Novikri (NPM=2517051026)
+[2026-12-12 16:59:15] LOGOUT GUI: Chalilaika Novikri (2517051026)
+[2026-12-12 16:59:26] LOGIN GUI: Chalilaika Novikri (NPM=2517051026)
+[2026-12-12 17:03:14] LOGOUT GUI: Chalilaika Novikri (2517051026)
+[2026-12-12 17:03:21] LOGIN GUI: Chalilaika Novikri (NPM=2517051026)

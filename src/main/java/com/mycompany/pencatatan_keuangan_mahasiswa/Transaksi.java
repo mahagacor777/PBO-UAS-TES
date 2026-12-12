@@ -4,12 +4,15 @@
  */
 package com.mycompany.pencatatan_keuangan_mahasiswa;
 
+import java.io.Serializable;
+
 /**
  *
  * @author novik
  */
-public class Transaksi  {
+public abstract class Transaksi implements Serializable {
 
+    private static final long serialVersionUID = 1L;
     
     // ATRIBUT dan FIELD
 
@@ -17,6 +20,9 @@ public class Transaksi  {
     private String tanggal;
     private double nominal;
     private String keterangan;
+    private String pemilikNpm;
+    private boolean sudahDiproses;
+    
 
     // Variabel static untuk menghitung jumlah objek transaksi
     private static int jumlahTransaksi = 0;
@@ -25,10 +31,16 @@ public class Transaksi  {
     // CONSTRUCTOR
     
     public Transaksi(int id, String tanggal, double nominal, String keterangan) {
+        this(id, tanggal, nominal, keterangan, null);
+    }
+
+    public Transaksi(int id, String tanggal, double nominal, String keterangan, String pemilikNpm) {
         this.id = id;
         this.tanggal = tanggal;
         setNominal(nominal);
         setKeterangan(keterangan);
+        this.pemilikNpm = pemilikNpm;
+        this.sudahDiproses = false;
 
         // Setiap objek Transaksi dibuat, counter bertambah
         jumlahTransaksi++;
@@ -80,6 +92,28 @@ public class Transaksi  {
         }
     }
 
+    public String getPemilikNpm() {
+        return pemilikNpm;
+    }
+
+    public void setPemilikNpm(String pemilikNpm) {
+        if (pemilikNpm != null && !pemilikNpm.trim().isEmpty()) {
+            this.pemilikNpm = pemilikNpm.trim();
+        }
+    }
+
+    public boolean isSudahDiproses() {
+        return sudahDiproses;
+    }
+
+    public void setSudahDiproses(boolean sudahDiproses) {
+        this.sudahDiproses = sudahDiproses;
+    }
+
+    public boolean milikMahasiswa(String npm) {
+        return npm != null && pemilikNpm != null && pemilikNpm.equals(npm);
+    }
+
     // ==============================
     // STATIC METHOD
     // ==============================
@@ -88,8 +122,13 @@ public class Transaksi  {
         return jumlahTransaksi;
     }
 
+    // Method untuk mereset counter setelah deserialization
+    public static void resetJumlahTransaksi(int jumlah) {
+        jumlahTransaksi = jumlah;
+    }
+
     
-  
+    public abstract void prosesSpesifik();
 
     public void tampilkanInfo() {
         System.out.printf(
