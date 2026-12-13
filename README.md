@@ -43,7 +43,7 @@ Pencatatan_keuangan_mahasiswa/
 └── log_aktivitas.txt
 ```
 ## Workflow Project
-
+[![Architecture diagram](https://gitdiagram.com/diagram-badge.svg)](https://gitdiagram.com/mahagacor777/pbo-uas-tes?utm_source=readme&utm_medium=badge)
 
 ### Package `ui`
 
