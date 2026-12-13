@@ -44,6 +44,7 @@ Pencatatan_keuangan_mahasiswa/
 ```
 ## Workflow Project
 [![Architecture diagram](https://gitdiagram.com/diagram-badge.svg)](https://gitdiagram.com/mahagacor777/pbo-uas-tes?utm_source=readme&utm_medium=badge)
+[![Architecture diagram of mahagacor777/pbo-uas-tes](https://gitdiagram.com/mahagacor777/pbo-uas-tes/diagram.png)](https://gitdiagram.com/mahagacor777/pbo-uas-tes?utm_source=readme&utm_medium=picture)
 
 ### Package `ui`
 
