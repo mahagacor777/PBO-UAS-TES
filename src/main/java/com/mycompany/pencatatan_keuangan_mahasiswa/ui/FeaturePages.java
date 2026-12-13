@@ -205,14 +205,7 @@ public class FeaturePages {
         ComboBox<String> cbTransaksi = new ComboBox<>();
         cbTransaksi.setMaxWidth(Double.MAX_VALUE);
         ArrayList<Transaksi> txMilik = session.getTransaksiUserAktif();
-        for (Transaksi t : txMilik) {
-            String status = t.isSudahDiproses() ? " [Sudah Diproses]" : " [Belum]";
-            cbTransaksi.getItems().add("ID " + t.getId() + " - " + t.getKeterangan()
-                    + " (Rp " + String.format("%,.0f", t.getNominal()) + ")" + status);
-        }
-        if (!cbTransaksi.getItems().isEmpty()) {
-            cbTransaksi.getSelectionModel().selectFirst();
-        }
+        Map<String, Transaksi> pilihanTransaksi = new HashMap<>();
 
         Label lblSaldoSaatIni = new Label("Rp " + String.format("%,.0f", user.getDompet().getSaldo()));
         lblSaldoSaatIni.getStyleClass().add("stat-value-primary");
@@ -224,8 +217,33 @@ public class FeaturePages {
         grid.add(new Label("Status Dompet Saat Ini"), 0, 2);
         grid.add(lblSaldoSaatIni, 1, 2);
 
+        Label lblRingkasan = new Label("Belum ada transaksi yang dipilih.");
+        lblRingkasan.setWrapText(true);
+        lblRingkasan.getStyleClass().add("stat-label");
+        grid.add(new Label("Ringkasan Transaksi"), 0, 3);
+        grid.add(lblRingkasan, 1, 3);
+
+        Label lblPetunjuk = new Label(
+                "Pilih transaksi, lalu tekan \"JALANKAN ASOSIASI\". "
+                        + "Association mengubah saldo dompet satu kali untuk transaksi tersebut.");
+        lblPetunjuk.setWrapText(true);
+        lblPetunjuk.getStyleClass().add("page-subtitle");
+        grid.add(lblPetunjuk, 1, 4);
+
         Button btnJalankan = new Button("JALANKAN ASOSIASI (PROSES TRANSAKSI)");
         btnJalankan.getStyleClass().add("btn-primary");
+
+        muatPilihanAssociation(
+                session, cbTransaksi, pilihanTransaksi, lblRingkasan, lblPetunjuk, btnJalankan);
+
+        cbTransaksi.setOnAction(e -> {
+            Transaksi selected = pilihanTransaksi.get(cbTransaksi.getValue());
+            if (selected != null) {
+                session.setTransaksiTerpilih(selected);
+                tampilkanRingkasanAssociation(
+                        selected, lblRingkasan, lblPetunjuk, btnJalankan);
+            }
+        });
 
         TextArea areaLog = new TextArea();
         areaLog.setEditable(false);
@@ -234,37 +252,21 @@ public class FeaturePages {
         areaLog.setPromptText("Hasil atau status penolakan TransaksiAssociation akan tampil di sini...");
 
         btnJalankan.setOnAction(e -> {
-            String item = cbTransaksi.getValue();
-            if (item == null) {
+            Transaksi dipilih = pilihanTransaksi.get(cbTransaksi.getValue());
+            if (dipilih == null) {
                 areaLog.appendText("[PERINGATAN] Tidak ada transaksi untuk diproses.\n");
                 return;
             }
-            int idTx = Integer.parseInt(item.split(" - ")[0].replace("ID ", "").trim());
-            Transaksi dipilih = null;
-            for (Transaksi t : session.getTransaksiUserAktif()) {
-                if (t.cari(idTx)) {
-                    dipilih = t;
-                    break;
-                }
-            }
-            if (dipilih != null) {
-                try {
-                    String hasil = session.jalankanAssociation(dipilih);
-                    lblSaldoSaatIni.setText("Rp " + String.format("%,.0f", user.getDompet().getSaldo()));
-                    areaLog.appendText(hasil + "\n----------------------------------------\n");
-
-                    // Segarkan daftar status pada ComboBox
-                    cbTransaksi.getItems().clear();
-                    for (Transaksi t : session.getTransaksiUserAktif()) {
-                        String st = t.isSudahDiproses() ? " [Sudah Diproses]" : " [Belum]";
-                        cbTransaksi.getItems().add("ID " + t.getId() + " - " + t.getKeterangan()
-                                + " (Rp " + String.format("%,.0f", t.getNominal()) + ")" + st);
-                    }
-                    cbTransaksi.getSelectionModel().selectFirst();
-                    refreshShell.run();
-                } catch (KeuanganException ex) {
-                    areaLog.appendText("[DITOLAK] " + ex.getMessage() + "\n");
-                }
+            try {
+                String hasil = session.jalankanAssociation(dipilih);
+                lblSaldoSaatIni.setText("Rp " + String.format("%,.0f", user.getDompet().getSaldo()));
+                areaLog.appendText(hasil + "\n----------------------------------------\n");
+                muatPilihanAssociation(
+                        session, cbTransaksi, pilihanTransaksi,
+                        lblRingkasan, lblPetunjuk, btnJalankan);
+                refreshShell.run();
+            } catch (KeuanganException ex) {
+                areaLog.appendText("[DITOLAK] " + ex.getMessage() + "\n");
             }
         });
 
@@ -280,6 +282,111 @@ public class FeaturePages {
 
         root.getChildren().addAll(lblTitle, lblSub, cardForm, cardLog);
         return root;
+    }
+
+    private static void muatPilihanAssociation(
+            AppSession session,
+            ComboBox<String> cbTransaksi,
+            Map<String, Transaksi> pilihanTransaksi,
+            Label lblRingkasan,
+            Label lblPetunjuk,
+            Button btnJalankan) {
+        cbTransaksi.getItems().clear();
+        pilihanTransaksi.clear();
+
+        ArrayList<Transaksi> txMilik = session.getTransaksiUserAktif();
+        for (Transaksi t : txMilik) {
+            String item = "ID " + t.getId() + " - " + t.getKeterangan()
+                    + " (Rp " + String.format("%,.0f", t.getNominal()) + ")"
+                    + (t.isSudahDiproses() ? " [Sudah Diproses]" : " [Belum]");
+            cbTransaksi.getItems().add(item);
+            pilihanTransaksi.put(item, t);
+        }
+
+        Transaksi context = session.getTransaksiTerpilih();
+        Integer contextId = session.getTransaksiTerpilihId();
+        if (contextId != null) {
+            context = null;
+            for (Transaksi t : txMilik) {
+                if (t.getId() == contextId) {
+                    context = t;
+                    break;
+                }
+            }
+        }
+        boolean contextSudahDiproses = context != null
+                && context.milikMahasiswa(session.getMahasiswaAktif().getNpm())
+                && context.isSudahDiproses();
+        Transaksi target = null;
+        if (context != null
+                && context.milikMahasiswa(session.getMahasiswaAktif().getNpm())
+                && !context.isSudahDiproses()) {
+            target = context;
+        } else {
+            for (Transaksi t : txMilik) {
+                if (!t.isSudahDiproses()) {
+                    target = t;
+                    break;
+                }
+            }
+        }
+
+        if (target == null && context != null
+                && context.milikMahasiswa(session.getMahasiswaAktif().getNpm())) {
+            target = context;
+        }
+
+        if (target != null) {
+            String itemTarget = formatPilihanAssociation(target);
+            cbTransaksi.getSelectionModel().select(itemTarget);
+            cbTransaksi.setValue(itemTarget);
+            session.setTransaksiTerpilih(target);
+            tampilkanRingkasanAssociation(
+                    target, lblRingkasan, lblPetunjuk, btnJalankan);
+            if (contextSudahDiproses && target != context) {
+                lblPetunjuk.setText(
+                        "Transaksi sebelumnya sudah diproses association. "
+                                + "Pilihan aman dipindahkan ke transaksi belum diproses.");
+            }
+        } else {
+            cbTransaksi.getSelectionModel().clearSelection();
+            lblRingkasan.setText("Tidak ada transaksi milik mahasiswa aktif.");
+            lblPetunjuk.setText("Tambahkan transaksi terlebih dahulu melalui menu Tambah Transaksi.");
+            btnJalankan.setDisable(true);
+        }
+    }
+
+    private static void tampilkanRingkasanAssociation(
+            Transaksi tx,
+            Label lblRingkasan,
+            Label lblPetunjuk,
+            Button btnJalankan) {
+        String tipe = tx instanceof Pemasukan ? "Pemasukan" : "Pengeluaran";
+        String detail = tx instanceof Pemasukan
+                ? ((Pemasukan) tx).getSumber()
+                : ((Pengeluaran) tx).getKategori();
+        lblRingkasan.setText(String.format(
+                "TX-%d | %s | %s | Rp %,.0f | %s | %s",
+                tx.getId(), tipe, tx.getTanggal(), tx.getNominal(),
+                detail, tx.getKeterangan()));
+
+        if (tx.isSudahDiproses()) {
+            lblPetunjuk.setText(
+                    "Transaksi ini sudah diproses association. "
+                            + "Pilih transaksi lain yang belum diproses untuk mengubah saldo.");
+            btnJalankan.setDisable(true);
+        } else {
+            lblPetunjuk.setText(
+                    "Transaksi belum diproses. Tekan \"JALANKAN ASOSIASI\" "
+                            + "untuk mengubah saldo dompet satu kali.");
+            btnJalankan.setDisable(false);
+        }
+    }
+
+    private static String formatPilihanAssociation(Transaksi tx) {
+        return "ID " + tx.getId() + " - " + tx.getKeterangan()
+                + " (Rp " + String.format("%,.0f", tx.getNominal()) + ")"
+                + (tx.isSudahDiproses() ? " [Sudah Diproses]" : " [Belum]");
     }
 
     // =========================================================================

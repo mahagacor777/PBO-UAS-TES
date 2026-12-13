@@ -45,6 +45,7 @@ public class FormTambahTransaksiController {
     @FXML private Label lblStatus;
     @FXML private TextArea txtPreview;
     @FXML private Button btnSimpan;
+    @FXML private Button btnLanjutAssociation;
     @FXML private Button btnBatal;
 
     private AppSession session;
@@ -103,6 +104,14 @@ public class FormTambahTransaksiController {
         }
     }
 
+    @FXML
+    private void handleLanjutAssociation(ActionEvent event) {
+        event.consume();
+        if (navigator != null) {
+            navigator.accept(AppSession.Page.SIMULASI_ASSOCIATION);
+        }
+    }
+
     private void handleNominalKeyPressed(KeyEvent event) {
         if (event.getCode() == KeyCode.ENTER) {
             event.consume();
@@ -148,11 +157,13 @@ public class FormTambahTransaksiController {
 
             Transaksi baru = session.tambahTransaksi(
                     tipe, tanggal, nominal, keterangan, detail);
+            session.setTransaksiTerpilih(baru);
             String ringkasan = String.format(
                     "ID #%d | %s | %s | Rp %,.0f | %s",
                     baru.getId(), tipe, tanggal, nominal, detail);
             txtPreview.setText(ringkasan + "\n" + keterangan);
             setStatus("Transaksi berhasil disimpan ke .ser.", "badge-success");
+            btnLanjutAssociation.setDisable(false);
             showAlert(AlertType.INFORMATION, "Berhasil",
                     "Transaksi berhasil disimpan.", ringkasan);
             resetForm();

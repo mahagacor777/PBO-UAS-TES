@@ -262,10 +262,21 @@ public class CorePages {
         HBox boxBtn = new HBox(12);
         Button btnSimpan = new Button("SIMPAN TRANSAKSI");
         btnSimpan.getStyleClass().add("btn-primary");
+        Button btnLanjutAssociation = new Button("Lanjut ke Simulasi Association & Dompet");
+        btnLanjutAssociation.getStyleClass().add("btn-secondary");
+        btnLanjutAssociation.setDisable(true);
         Button btnBatal = new Button("Batal / Ke Riwayat");
         btnBatal.getStyleClass().add("btn-outline");
         btnBatal.setOnAction(e -> navigator.accept(AppSession.Page.DAFTAR_TRANSAKSI));
-        boxBtn.getChildren().addAll(btnSimpan, btnBatal);
+        boxBtn.getChildren().addAll(btnSimpan, btnLanjutAssociation, btnBatal);
+
+        final Transaksi[] transaksiTerakhir = new Transaksi[1];
+        btnLanjutAssociation.setOnAction(e -> {
+            if (transaksiTerakhir[0] != null) {
+                session.setTransaksiTerpilih(transaksiTerakhir[0]);
+                navigator.accept(AppSession.Page.SIMULASI_ASSOCIATION);
+            }
+        });
 
         btnSimpan.setOnAction(e -> {
             try {
@@ -281,6 +292,9 @@ public class CorePages {
                         txtKeterangan.getText(),
                         cbKategori.getValue()
                 );
+                transaksiTerakhir[0] = baru;
+                session.setTransaksiTerpilih(baru);
+                btnLanjutAssociation.setDisable(false);
 
                 lblFeedback.getStyleClass().setAll("badge-success");
                 lblFeedback.setText("Sukses! Transaksi ID #" + baru.getId() + " (" + tipe + ") tersimpan ke .ser.");
@@ -295,7 +309,12 @@ public class CorePages {
             }
         });
 
-        card.getChildren().addAll(grid, lblFeedback, boxBtn);
+        Label lblHintAssociation = new Label(
+                "Setelah transaksi tersimpan, pilih \"Lanjut ke Simulasi Association & Dompet\" "
+                        + "untuk memproses pengaruh transaksi terhadap saldo satu kali.");
+        lblHintAssociation.getStyleClass().add("page-subtitle");
+        lblHintAssociation.setWrapText(true);
+        card.getChildren().addAll(grid, lblFeedback, lblHintAssociation, boxBtn);
         root.getChildren().addAll(lblTitle, lblSub, card);
         return root;
     }
@@ -374,9 +393,12 @@ public class CorePages {
                 c.getValue().isSudahDiproses() ? "Sudah Diproses" : "Belum Diproses"));
 
         TableColumn<Transaksi, Void> colAksi = new TableColumn<>("Aksi");
-        colAksi.setMinWidth(90);
+        colAksi.setMinWidth(270);
         colAksi.setCellFactory(col -> new TableCell<>() {
             private final Button btnDetail = new Button("Detail");
+            private final Button btnAssociation =
+                    new Button("Lanjut ke Simulasi Association & Dompet");
+            private final HBox boxAksi = new HBox(6, btnDetail, btnAssociation);
             {
                 btnDetail.getStyleClass().add("btn-outline");
                 btnDetail.setOnAction(e -> {
@@ -384,12 +406,22 @@ public class CorePages {
                     session.setTransaksiTerpilih(tx);
                     navigator.accept(AppSession.Page.DETAIL_TRANSAKSI);
                 });
+                btnAssociation.getStyleClass().add("btn-secondary");
+                btnAssociation.setOnAction(e -> {
+                    Transaksi tx = getTableRow().getItem();
+                    if (tx == null && getIndex() >= 0
+                            && getIndex() < getTableView().getItems().size()) {
+                        tx = getTableView().getItems().get(getIndex());
+                    }
+                    session.setTransaksiTerpilih(tx);
+                    navigator.accept(AppSession.Page.SIMULASI_ASSOCIATION);
+                });
             }
 
             @Override
             protected void updateItem(Void item, boolean empty) {
                 super.updateItem(item, empty);
-                setGraphic(empty ? null : btnDetail);
+                setGraphic(empty ? null : boxAksi);
             }
         });
 

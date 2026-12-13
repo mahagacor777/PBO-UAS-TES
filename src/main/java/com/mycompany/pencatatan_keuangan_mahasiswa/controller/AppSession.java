@@ -42,6 +42,7 @@ public class AppSession {
 
     private Mahasiswa mahasiswaAktif;
     private Transaksi transaksiTerpilih;
+    private Integer transaksiTerpilihId;
     private Page halamanAktif = Page.LOGIN;
     private String statusPesan = "Belum Login";
 
@@ -66,8 +67,23 @@ public class AppSession {
         return transaksiTerpilih;
     }
 
+    public Integer getTransaksiTerpilihId() {
+        return transaksiTerpilihId;
+    }
+
     public void setTransaksiTerpilih(Transaksi transaksiTerpilih) {
+        if (transaksiTerpilih != null
+                && (!isLoggedIn()
+                || !transaksiTerpilih.milikMahasiswa(mahasiswaAktif.getNpm()))) {
+            this.transaksiTerpilih = null;
+            this.transaksiTerpilihId = null;
+            this.statusPesan = "Transaksi pilihan tidak milik mahasiswa aktif.";
+            return;
+        }
         this.transaksiTerpilih = transaksiTerpilih;
+        this.transaksiTerpilihId = transaksiTerpilih != null
+                ? transaksiTerpilih.getId()
+                : null;
     }
 
     public Page getHalamanAktif() {
@@ -103,6 +119,7 @@ public class AppSession {
 
         this.mahasiswaAktif = mhs;
         this.transaksiTerpilih = null;
+        this.transaksiTerpilihId = null;
         this.statusPesan = "Login aktif: " + mhs.getNama() + " (" + mhs.getNpm() + ")";
         Pencatatan_keuangan_mahasiswa.dompet.setSaldo(mhs.getDompet().getSaldo());
         FileManager.tulisLog("LOGIN GUI: " + mhs.getNama() + " (NPM=" + mhs.getNpm() + ")");
@@ -142,6 +159,7 @@ public class AppSession {
         }
         this.mahasiswaAktif = null;
         this.transaksiTerpilih = null;
+        this.transaksiTerpilihId = null;
         this.halamanAktif = Page.LOGIN;
         this.statusPesan = "Sesi diakhiri (Belum Login).";
     }

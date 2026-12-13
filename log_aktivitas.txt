@@ -123,3 +123,34 @@
 [2026-12-13 00:37:57] Aplikasi GUI JavaFX (12 Halaman) dimulai.
 [2026-12-13 00:38:10] LOGIN GUI: Joe Ivan Ramadhan (NPM=2612140033)
 [2026-12-13 00:38:51] LOGOUT GUI: Joe Ivan Ramadhan (2612140033)
+[2026-12-13 00:50:35] Aplikasi GUI JavaFX (12 Halaman) dimulai.
+[2026-12-13 00:50:39] LOGIN GUI: Chalilaika Novikri (NPM=2517051026)
+[2026-12-13 00:51:39] LOGOUT GUI: Chalilaika Novikri (2517051026)
+[2026-12-13 10:56:47] Aplikasi GUI JavaFX (12 Halaman) dimulai.
+[2026-12-13 10:56:51] LOGIN GUI: Chalilaika Novikri (NPM=2517051026)
+[2026-12-13 10:58:15] LOGOUT GUI: Chalilaika Novikri (2517051026)
+[2026-12-13 11:19:47] Aplikasi GUI JavaFX (12 Halaman) dimulai.
+[2026-12-13 11:20:01] LOGIN GUI: Chalilaika Novikri (NPM=2517051026)
+[2026-12-13 11:21:15] GUI TAMBAH PENGELUARAN: ID=14, NPM=2517051026, Rp7.000
+[2026-12-13 11:24:29] LOGOUT GUI: Chalilaika Novikri (2517051026)
+[2026-12-13 19:15:16] Aplikasi GUI JavaFX (12 Halaman) dimulai.
+[2026-12-13 19:15:23] LOGIN GUI: Chalilaika Novikri (NPM=2517051026)
+[2026-12-13 19:17:48] GUI TAMBAH PENGELUARAN: ID=15, NPM=2517051026, Rp30.000
+[2026-12-13 19:17:58] SERIALIZATION: Semua data berhasil disimpan ke file .ser
+[2026-12-13 19:17:58] GUI ASSOCIATION: Chalilaika Novikri (NPM=2517051026) -> Transaksi ID=15
+[2026-12-13 19:18:42] EKSPOR LAPORAN: laporan_2517051026.txt oleh NPM=2517051026
+[2026-12-13 19:19:31] LOGOUT GUI: Chalilaika Novikri (2517051026)
+[2026-12-13 19:21:41] Aplikasi GUI JavaFX (12 Halaman) dimulai.
+[2026-12-13 19:21:45] LOGIN GUI: Chalilaika Novikri (NPM=2517051026)
+[2026-12-13 19:30:29] LOGOUT GUI: Chalilaika Novikri (2517051026)
+[2026-12-13 19:35:43] Aplikasi GUI JavaFX (12 Halaman) dimulai.
+[2026-12-13 19:35:48] LOGIN GUI: Chalilaika Novikri (NPM=2517051026)
+[2026-12-13 19:36:17] GUI TAMBAH PENGELUARAN: ID=16, NPM=2517051026, Rp4.000
+[2026-12-13 19:36:41] SERIALIZATION: Semua data berhasil disimpan ke file .ser
+[2026-12-13 19:36:41] GUI ASSOCIATION: Chalilaika Novikri (NPM=2517051026) -> Transaksi ID=16
+[2026-12-13 19:36:55] SERIALIZATION: Semua data berhasil disimpan ke file .ser
+[2026-12-13 19:36:55] GUI ASSOCIATION: Chalilaika Novikri (NPM=2517051026) -> Transaksi ID=2
+[2026-12-13 19:45:16] LOGOUT GUI: Chalilaika Novikri (2517051026)
+[2026-12-13 19:47:36] Aplikasi GUI JavaFX (12 Halaman) dimulai.
+[2026-12-13 19:47:41] LOGIN GUI: Chalilaika Novikri (NPM=2517051026)
+[2026-12-13 19:52:18] LOGOUT GUI: Chalilaika Novikri (2517051026)

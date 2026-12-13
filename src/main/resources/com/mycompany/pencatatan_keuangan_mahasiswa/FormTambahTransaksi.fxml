@@ -100,6 +100,11 @@
                     text="SIMPAN TRANSAKSI"
                     styleClass="btn-primary"
                     onAction="#handleSimpan"/>
+            <Button fx:id="btnLanjutAssociation"
+                    text="Lanjut ke Simulasi Association &amp; Dompet"
+                    styleClass="btn-secondary"
+                    disable="true"
+                    onAction="#handleLanjutAssociation"/>
             <Button fx:id="btnBatal"
                     text="BATAL / KE RIWAYAT"
                     styleClass="btn-outline"

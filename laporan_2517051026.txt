@@ -1,0 +1,26 @@
+====================================================================
+              LAPORAN KEUANGAN MAHASISWA - CHALILAIKA NOVIKRI
+  NPM     : 2517051026 | Jurusan: Ilmu Komputer
+  Periode : 2026-01-01 s/d 2026-12-31
+  Format  : Ringkasan Lengkap
+====================================================================
+
+TX-1   | 2026-11-01 | PEMASUKAN   | Rp 500.000      | Uang Saku Bulanan
+TX-2   | 2026-11-02 | PENGELUARAN | Rp 35.000       | Makan Siang Kantin
+TX-3   | 2026-11-03 | PENGELUARAN | Rp 120.000      | Beli Modul Kuliah
+TX-4   | 2026-11-05 | PEMASUKAN   | Rp 750.000      | Beasiswa Prestasi
+TX-7   | 2026-12-3  | PENGELUARAN | Rp 50.000       | Bayaran piutang dari teman
+TX-8   | 2026-12-09 | PEMASUKAN   | Rp 200.000      | Transfer Ortu
+TX-9   | 2026-12-09 | PENGELUARAN | Rp 30.000       | isi bensin dari Lamtim
+TX-10  | 2026-12-12 | PENGELUARAN | Rp 26.000       | makan naspad, belanja mie dan telur
+TX-11  | 2026-12-12 | PEMASUKAN   | Rp 500.000      | transfer ortu
+TX-12  | 2026-12-13 | PENGELUARAN | Rp 15.000       | beli kuota harian
+TX-13  | 2026-12-13 | PEMASUKAN   | Rp 50.000       | bayaran hutang dari teman
+TX-14  | 2026-12-13 | PENGELUARAN | Rp 7.000        | pinjam uang dari teman
+TX-15  | 2026-12-13 | PENGELUARAN | Rp 30.000       | beli bensin
+
+--------------------------------------------------------------------
+Total Pemasukan   : Rp 2.000.000
+Total Pengeluaran : Rp 313.000
+Saldo Dompet      : Rp 3.509.000
+====================================================================
