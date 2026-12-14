@@ -34,6 +34,9 @@ src/main/resources/com/mycompany/pencatatan_keuangan_mahasiswa/
 src/test/java/com/mycompany/pencatatan_keuangan_mahasiswa/test/
 └── ModelTest.java
 ```
+## Workflow Project
+[![Architecture diagram](https://gitdiagram.com/diagram-badge.svg)](https://gitdiagram.com/mahagacor777/pbo-uas-tes?utm_source=readme&utm_medium=badge)
+[![Architecture diagram of mahagacor777/pbo-uas-tes](https://gitdiagram.com/mahagacor777/pbo-uas-tes/diagram.png)](https://gitdiagram.com/mahagacor777/pbo-uas-tes?utm_source=readme&utm_medium=picture)
 
 ### Paket `model`
 
