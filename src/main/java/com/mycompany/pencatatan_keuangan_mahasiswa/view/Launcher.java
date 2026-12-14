@@ -1,4 +1,4 @@
-package com.mycompany.pencatatan_keuangan_mahasiswa.ui;
+package com.mycompany.pencatatan_keuangan_mahasiswa.view;
 
 import javafx.application.Application;
 

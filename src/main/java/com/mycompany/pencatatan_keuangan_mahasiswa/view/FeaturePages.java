@@ -1,13 +1,13 @@
-package com.mycompany.pencatatan_keuangan_mahasiswa.ui;
+package com.mycompany.pencatatan_keuangan_mahasiswa.view;
 
 import com.mycompany.pencatatan_keuangan_mahasiswa.controller.AppSession;
-import com.mycompany.pencatatan_keuangan_mahasiswa.controller.CetakLaporan;
-import com.mycompany.pencatatan_keuangan_mahasiswa.logic.KeuanganException;
-import com.mycompany.pencatatan_keuangan_mahasiswa.logic.Mahasiswa;
-import com.mycompany.pencatatan_keuangan_mahasiswa.logic.Pemasukan;
-import com.mycompany.pencatatan_keuangan_mahasiswa.logic.Pencatatan_keuangan_mahasiswa;
-import com.mycompany.pencatatan_keuangan_mahasiswa.logic.Pengeluaran;
-import com.mycompany.pencatatan_keuangan_mahasiswa.logic.Transaksi;
+import com.mycompany.pencatatan_keuangan_mahasiswa.controller.Pencatatan_keuangan_mahasiswa;
+import com.mycompany.pencatatan_keuangan_mahasiswa.model.CetakLaporan;
+import com.mycompany.pencatatan_keuangan_mahasiswa.model.KeuanganException;
+import com.mycompany.pencatatan_keuangan_mahasiswa.model.Mahasiswa;
+import com.mycompany.pencatatan_keuangan_mahasiswa.model.Pemasukan;
+import com.mycompany.pencatatan_keuangan_mahasiswa.model.Pengeluaran;
+import com.mycompany.pencatatan_keuangan_mahasiswa.model.Transaksi;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -498,7 +498,7 @@ public class FeaturePages {
         txtCari.setPromptText("Cari berdasarkan NPM atau Nama Mahasiswa...");
 
         ObservableList<Mahasiswa> dataMhs = FXCollections.observableArrayList(
-                Pencatatan_keuangan_mahasiswa.dataMahasiswa.values());
+                Pencatatan_keuangan_mahasiswa.MODEL.getDataMahasiswa().values());
         TableView<Mahasiswa> table = new TableView<>(dataMhs);
         table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
         VBox.setVgrow(table, Priority.ALWAYS);
@@ -530,7 +530,8 @@ public class FeaturePages {
         txtCari.setOnKeyReleased(e -> {
             String key = txtCari.getText() == null ? "" : txtCari.getText().trim().toLowerCase();
             ObservableList<Mahasiswa> filtered = FXCollections.observableArrayList();
-            for (Mahasiswa m : Pencatatan_keuangan_mahasiswa.dataMahasiswa.values()) {
+            for (Mahasiswa m :
+                    Pencatatan_keuangan_mahasiswa.MODEL.getDataMahasiswa().values()) {
                 if (key.isEmpty()
                         || m.getNpm().toLowerCase().contains(key)
                         || m.getNama().toLowerCase().contains(key)
@@ -540,7 +541,8 @@ public class FeaturePages {
             }
             dataMhs.setAll(filtered);
             lblTotal.setText("Menampilkan " + filtered.size() + " dari "
-                    + Pencatatan_keuangan_mahasiswa.dataMahasiswa.size() + " Mahasiswa Terdaftar");
+                    + Pencatatan_keuangan_mahasiswa.MODEL.getDataMahasiswa().size()
+                    + " Mahasiswa Terdaftar");
         });
 
         root.getChildren().addAll(lblTitle, lblSub, txtCari, table, lblTotal);
@@ -708,21 +710,31 @@ public class FeaturePages {
         VBox.setVgrow(areaLog, Priority.ALWAYS);
 
         btnSimpan.setOnAction(e -> {
-            session.simpanSemuaManual();
-            refreshFileStatus.run();
-            areaLog.setText(session.bacaIsiLogText());
-            lblHasilAksi.getStyleClass().setAll("badge-success");
-            lblHasilAksi.setText("Semua file .ser berhasil disimpan.");
-            refreshShell.run();
+            try {
+                session.simpanSemuaManual();
+                refreshFileStatus.run();
+                areaLog.setText(session.bacaIsiLogText());
+                lblHasilAksi.getStyleClass().setAll("badge-success");
+                lblHasilAksi.setText("Semua file .ser berhasil disimpan.");
+                refreshShell.run();
+            } catch (KeuanganException ex) {
+                lblHasilAksi.getStyleClass().setAll("badge-danger");
+                lblHasilAksi.setText(ex.getMessage());
+            }
         });
 
         btnMuat.setOnAction(e -> {
-            String msg = session.muatUlangManual();
-            refreshFileStatus.run();
-            areaLog.setText(session.bacaIsiLogText());
-            lblHasilAksi.getStyleClass().setAll("badge-info");
-            lblHasilAksi.setText(msg);
-            refreshShell.run();
+            try {
+                String msg = session.muatUlangManual();
+                refreshFileStatus.run();
+                areaLog.setText(session.bacaIsiLogText());
+                lblHasilAksi.getStyleClass().setAll("badge-info");
+                lblHasilAksi.setText(msg);
+                refreshShell.run();
+            } catch (KeuanganException ex) {
+                lblHasilAksi.getStyleClass().setAll("badge-danger");
+                lblHasilAksi.setText(ex.getMessage());
+            }
         });
 
         rowBtn.getChildren().addAll(btnSimpan, btnMuat, lblHasilAksi);

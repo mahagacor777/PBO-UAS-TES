@@ -1,12 +1,6 @@
-package com.mycompany.pencatatan_keuangan_mahasiswa.controller;
+package com.mycompany.pencatatan_keuangan_mahasiswa.model;
 
-import com.mycompany.pencatatan_keuangan_mahasiswa.logic.Dompet;
-import com.mycompany.pencatatan_keuangan_mahasiswa.logic.KeuanganException;
-import com.mycompany.pencatatan_keuangan_mahasiswa.logic.Mahasiswa;
-import com.mycompany.pencatatan_keuangan_mahasiswa.logic.Pemasukan;
-import com.mycompany.pencatatan_keuangan_mahasiswa.logic.Pencatatan_keuangan_mahasiswa;
-import com.mycompany.pencatatan_keuangan_mahasiswa.logic.Pengeluaran;
-import com.mycompany.pencatatan_keuangan_mahasiswa.logic.Transaksi;
+import com.mycompany.pencatatan_keuangan_mahasiswa.controller.Pencatatan_keuangan_mahasiswa;
 /**
  * Demonstrates Association between Mahasiswa (entity) and Transaksi (action).
  * Memproses transaksi milik mahasiswa tertentu ke Dompet pribadi mahasiswa tersebut,
@@ -68,7 +62,8 @@ public class TransaksiAssociation {
         transaksi.tandaiSudahDiprosesAsosiasi();
 
         // Sinkronkan dompet sistem aktif agar kompatibel dengan file data_dompet.ser
-        Pencatatan_keuangan_mahasiswa.dompet.setSaldo(dompetMahasiswa.getSaldo());
+        Pencatatan_keuangan_mahasiswa.MODEL.getDompet()
+                .setSaldo(dompetMahasiswa.getSaldo());
 
         // Tampilkan info transaksi dan saldo akhir
         transaksi.tampilkanInfo();

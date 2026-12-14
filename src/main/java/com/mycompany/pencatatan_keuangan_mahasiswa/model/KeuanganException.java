@@ -1,4 +1,4 @@
-package com.mycompany.pencatatan_keuangan_mahasiswa.logic;
+package com.mycompany.pencatatan_keuangan_mahasiswa.model;
 
 /**
  * Custom Exception untuk menangani kesalahan pada aplikasi keuangan mahasiswa.

@@ -2,10 +2,8 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
-package com.mycompany.pencatatan_keuangan_mahasiswa.logic;
+package com.mycompany.pencatatan_keuangan_mahasiswa.model;
 
-import com.mycompany.pencatatan_keuangan_mahasiswa.controller.CetakLaporan;
-import com.mycompany.pencatatan_keuangan_mahasiswa.controller.ValidasiTransaksi;
 
 /**
  *

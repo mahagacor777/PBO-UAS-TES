@@ -1,8 +1,8 @@
-package com.mycompany.pencatatan_keuangan_mahasiswa.ui;
+package com.mycompany.pencatatan_keuangan_mahasiswa.view;
 
 import com.mycompany.pencatatan_keuangan_mahasiswa.controller.AppSession;
-import com.mycompany.pencatatan_keuangan_mahasiswa.logic.KeuanganException;
-import com.mycompany.pencatatan_keuangan_mahasiswa.logic.Mahasiswa;
+import com.mycompany.pencatatan_keuangan_mahasiswa.model.KeuanganException;
+import com.mycompany.pencatatan_keuangan_mahasiswa.model.Mahasiswa;
 import java.util.function.Consumer;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;

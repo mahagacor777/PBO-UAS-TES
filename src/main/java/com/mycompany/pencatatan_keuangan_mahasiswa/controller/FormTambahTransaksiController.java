@@ -1,11 +1,9 @@
-package com.mycompany.pencatatan_keuangan_mahasiswa.ui;
+package com.mycompany.pencatatan_keuangan_mahasiswa.controller;
 
-import com.mycompany.pencatatan_keuangan_mahasiswa.controller.AppSession;
-import com.mycompany.pencatatan_keuangan_mahasiswa.logic.KeuanganException;
-import com.mycompany.pencatatan_keuangan_mahasiswa.logic.Pemasukan;
-import com.mycompany.pencatatan_keuangan_mahasiswa.logic.Pencatatan_keuangan_mahasiswa;
-import com.mycompany.pencatatan_keuangan_mahasiswa.logic.Pengeluaran;
-import com.mycompany.pencatatan_keuangan_mahasiswa.logic.Transaksi;
+import com.mycompany.pencatatan_keuangan_mahasiswa.model.KeuanganException;
+import com.mycompany.pencatatan_keuangan_mahasiswa.model.Pemasukan;
+import com.mycompany.pencatatan_keuangan_mahasiswa.model.Pengeluaran;
+import com.mycompany.pencatatan_keuangan_mahasiswa.model.Transaksi;
 import java.time.LocalDate;
 import java.util.Optional;
 import java.util.function.Consumer;
@@ -53,6 +51,9 @@ public class FormTambahTransaksiController {
     private Runnable refreshShell = () -> {
     };
 
+    /**
+     * Menginisialisasi komponen formulir setelah FXML dimuat.
+     */
     @FXML
     public void initialize() {
         dpTanggal.setValue(LocalDate.now());
@@ -64,14 +65,29 @@ public class FormTambahTransaksiController {
         setStatus("Siap mengisi formulir.", "badge-info");
     }
 
+    /**
+     * Menyuntikkan session controller ke formulir.
+     *
+     * @param session session aplikasi
+     */
     public void setSession(AppSession session) {
         this.session = session;
     }
 
+    /**
+     * Menyuntikkan callback navigasi.
+     *
+     * @param navigator callback navigasi
+     */
     public void setNavigator(Consumer<AppSession.Page> navigator) {
         this.navigator = navigator;
     }
 
+    /**
+     * Menyuntikkan callback refresh shell.
+     *
+     * @param refreshShell callback refresh
+     */
     public void setRefreshShell(Runnable refreshShell) {
         if (refreshShell != null) {
             this.refreshShell = refreshShell;
@@ -145,11 +161,6 @@ public class FormTambahTransaksiController {
             String keterangan = txtKeterangan.getText().trim();
             String detail = cbKategori.getValue().trim();
 
-            if (duplikatDitemukan(tipe, tanggal, nominal, keterangan, detail)) {
-                throw new KeuanganException(
-                        "Data transaksi duplikat ditemukan. Periksa tanggal, nominal, keterangan, dan kategori.");
-            }
-
             if (!konfirmasiSimpan(tipe, nominal, tanggal, keterangan, detail)) {
                 setStatus("Penyimpanan dibatalkan oleh pengguna.", "badge-warning");
                 return;
@@ -191,9 +202,9 @@ public class FormTambahTransaksiController {
         if (session == null) {
             throw new KeuanganException("Sesi aplikasi belum terhubung ke formulir.");
         }
-        Pencatatan_keuangan_mahasiswa.validasiString(
+        session.getModel().validasiString(
                 "Nominal", txtNominal.getText());
-        Pencatatan_keuangan_mahasiswa.validasiString(
+        session.getModel().validasiString(
                 "Keterangan", txtKeterangan.getText());
 
         if (dpTanggal.getValue() == null) {
@@ -222,7 +233,7 @@ public class FormTambahTransaksiController {
                     "Nominal harus berupa angka dengan maksimal dua angka desimal.");
         }
         double nominal = Double.parseDouble(teks);
-        Pencatatan_keuangan_mahasiswa.validasiNominal(nominal);
+        session.getModel().validasiNominal(nominal);
         return nominal;
     }
 
@@ -234,35 +245,6 @@ public class FormTambahTransaksiController {
             return "Pengeluaran";
         }
         throw new KeuanganException("Tipe transaksi wajib dipilih.");
-    }
-
-    private boolean duplikatDitemukan(
-            String tipe,
-            String tanggal,
-            double nominal,
-            String keterangan,
-            String detail) {
-        for (Transaksi transaksi : session.getTransaksiUserAktif()) {
-            boolean tipeSama = ("Pemasukan".equals(tipe)
-                    && transaksi instanceof Pemasukan)
-                    || ("Pengeluaran".equals(tipe)
-                    && transaksi instanceof Pengeluaran);
-            if (!tipeSama) {
-                continue;
-            }
-
-            String detailLama = transaksi instanceof Pemasukan
-                    ? ((Pemasukan) transaksi).getSumber()
-                    : ((Pengeluaran) transaksi).getKategori();
-            boolean sama = transaksi.getTanggal().equals(tanggal)
-                    && Math.abs(transaksi.getNominal() - nominal) < 0.005
-                    && transaksi.getKeterangan().equalsIgnoreCase(keterangan)
-                    && detailLama.equalsIgnoreCase(detail);
-            if (sama) {
-                return true;
-            }
-        }
-        return false;
     }
 
     private boolean konfirmasiSimpan(

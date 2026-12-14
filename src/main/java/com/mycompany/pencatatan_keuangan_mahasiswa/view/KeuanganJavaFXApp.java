@@ -1,11 +1,12 @@
-package com.mycompany.pencatatan_keuangan_mahasiswa.ui;
+package com.mycompany.pencatatan_keuangan_mahasiswa.view;
 
 import java.io.IOException;
 import java.net.URL;
 import java.util.EnumMap;
 import java.util.Map;
 import com.mycompany.pencatatan_keuangan_mahasiswa.controller.AppSession;
-import com.mycompany.pencatatan_keuangan_mahasiswa.logic.Mahasiswa;
+import com.mycompany.pencatatan_keuangan_mahasiswa.controller.FormTambahTransaksiController;
+import com.mycompany.pencatatan_keuangan_mahasiswa.model.Mahasiswa;
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
 import javafx.geometry.Pos;

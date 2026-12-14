@@ -1,11 +1,20 @@
-package com.mycompany.pencatatan_keuangan_mahasiswa.logic;
+package com.mycompany.pencatatan_keuangan_mahasiswa.controller;
 
-import com.mycompany.pencatatan_keuangan_mahasiswa.controller.CetakLaporan;
-import com.mycompany.pencatatan_keuangan_mahasiswa.controller.TransaksiAssociation;
-import com.mycompany.pencatatan_keuangan_mahasiswa.controller.ValidasiTransaksi;
+import com.mycompany.pencatatan_keuangan_mahasiswa.model.CetakLaporan;
+import com.mycompany.pencatatan_keuangan_mahasiswa.model.Dompet;
+import com.mycompany.pencatatan_keuangan_mahasiswa.model.FileManager;
+import com.mycompany.pencatatan_keuangan_mahasiswa.model.KeuanganException;
+import com.mycompany.pencatatan_keuangan_mahasiswa.model.KeuanganModel;
+import com.mycompany.pencatatan_keuangan_mahasiswa.model.Mahasiswa;
+import com.mycompany.pencatatan_keuangan_mahasiswa.model.Pemasukan;
+import com.mycompany.pencatatan_keuangan_mahasiswa.model.Pengeluaran;
+import com.mycompany.pencatatan_keuangan_mahasiswa.model.TransaksiAssociation;
+import com.mycompany.pencatatan_keuangan_mahasiswa.model.Transaksi;
+import com.mycompany.pencatatan_keuangan_mahasiswa.model.ValidasiTransaksi;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.InputMismatchException;
+import java.util.List;
 import java.util.Map;
 import java.util.Scanner;
 
@@ -29,21 +38,19 @@ import java.util.Scanner;
  */
 public class Pencatatan_keuangan_mahasiswa {
 
-    // Composition: Dompet internal milik sistem keuangan
-    public static Dompet dompet = new Dompet();
+    public static final KeuanganModel MODEL = KeuanganModel.getInstance();
 
     // Aggregation: collections managed here
     static Scanner input = new Scanner(System.in);
 
-    // 1. COLLECTION FRAMEWORK: ArrayList untuk daftar transaksi
-    public static ArrayList<Transaksi> daftarTransaksi = new ArrayList<>();
-
-    // 2. COLLECTION FRAMEWORK: HashMap untuk data mahasiswa/anggota (Key = NPM, Value = Objek Mahasiswa)
-    public static HashMap<String, Mahasiswa> dataMahasiswa = new HashMap<>();
-
     // Konteks user yang sedang aktif login (mode CLI)
     static Mahasiswa mahasiswaLogin = null;
 
+    /**
+     * Menjalankan menu CLI Pencatatan Keuangan Mahasiswa.
+     *
+     * @param args argumen command-line
+     */
     public static void main(String[] args) {
 
         // DESERIALIZATION: Coba muat data dari file .ser saat startup
@@ -98,7 +105,10 @@ public class Pencatatan_keuangan_mahasiswa {
                         // SERIALIZATION: Auto-save sebelum program ditutup
                         System.out.println();
                         System.out.println("[INFO] Menyimpan data sebelum keluar...");
-                        FileManager.simpanSemuaData(daftarTransaksi, dataMahasiswa, dompet);
+                        FileManager.simpanSemuaData(
+                                new ArrayList<>(MODEL.getDaftarTransaksi()),
+                                new HashMap<>(MODEL.getDataMahasiswa()),
+                                MODEL.getDompet());
                         FileManager.tulisLog("Program ditutup. Semua data di-serialize ke file.");
 
                         System.out.println();
@@ -154,21 +164,21 @@ public class Pencatatan_keuangan_mahasiswa {
         // DESERIALIZATION: Muat ArrayList<Transaksi> dari data_transaksi.ser
         ArrayList<Transaksi> transaksiDariFile = FileManager.muatTransaksi();
         if (transaksiDariFile != null) {
-            daftarTransaksi = transaksiDariFile;
+            MODEL.replaceTransaksi(transaksiDariFile);
             dataTermuat = true;
         }
 
         // DESERIALIZATION: Muat HashMap<String, Mahasiswa> dari data_mahasiswa.ser
         HashMap<String, Mahasiswa> mahasiswaDariFile = FileManager.muatMahasiswa();
         if (mahasiswaDariFile != null) {
-            dataMahasiswa = mahasiswaDariFile;
+            MODEL.replaceMahasiswa(mahasiswaDariFile);
             dataTermuat = true;
         }
 
         // DESERIALIZATION: Muat objek Dompet dari data_dompet.ser
         Dompet dompetDariFile = FileManager.muatDompet();
         if (dompetDariFile != null) {
-            dompet = dompetDariFile;
+            MODEL.replaceDompet(dompetDariFile);
         }
 
         // Jika TIDAK ada data dari file, gunakan data dummy
@@ -185,8 +195,8 @@ public class Pencatatan_keuangan_mahasiswa {
         System.out.println();
         System.out.println("==================================================");
         System.out.println("   DATA BERHASIL DIINISIALISASI                   ");
-        System.out.println("   Transaksi : " + daftarTransaksi.size() + " data");
-        System.out.println("   Mahasiswa : " + dataMahasiswa.size() + " data");
+        System.out.println("   Transaksi : " + MODEL.getDaftarTransaksi().size() + " data");
+        System.out.println("   Mahasiswa : " + MODEL.getDataMahasiswa().size() + " data");
         System.out.println("==================================================");
     }
 
@@ -196,15 +206,15 @@ public class Pencatatan_keuangan_mahasiswa {
      * - Transaksi lama dengan pemilikNpm null diarahkan ke NPM default pertama.
      */
     public static void migrasiDataLama() {
-        String npmDefault = dataMahasiswa.containsKey("2517051026")
+        String npmDefault = MODEL.getDataMahasiswa().containsKey(KeuanganModel.DEFAULT_NPM)
                 ? "2517051026"
-                : dataMahasiswa.keySet().stream().findFirst().orElse(null);
+                : MODEL.getDataMahasiswa().keySet().stream().findFirst().orElse(null);
 
-        for (Mahasiswa m : dataMahasiswa.values()) {
+        for (Mahasiswa m : MODEL.getDataMahasiswa().values()) {
             Dompet dompetMahasiswa = m.getDompet();
             if (!dompetMahasiswa.isSaldoAwalDidefinisikan()) {
                 double netDiproses = 0.0;
-                for (Transaksi t : daftarTransaksi) {
+                for (Transaksi t : MODEL.getDaftarTransaksi()) {
                     if (t.milikMahasiswa(m.getNpm()) && t.isSudahDiproses()) {
                         if (t instanceof Pemasukan) {
                             netDiproses += t.getNominal();
@@ -223,7 +233,7 @@ public class Pencatatan_keuangan_mahasiswa {
 
         if (npmDefault != null) {
             int dimigrasi = 0;
-            for (Transaksi t : daftarTransaksi) {
+            for (Transaksi t : MODEL.getDaftarTransaksi()) {
                 if (t.getPemilikNpm() == null || t.getPemilikNpm().trim().isEmpty()) {
                     t.setPemilikNpm(npmDefault);
                     dimigrasi++;
@@ -238,7 +248,8 @@ public class Pencatatan_keuangan_mahasiswa {
         if (idDinormalisasi > 0) {
             System.out.println("[MIGRASI] " + idDinormalisasi
                     + " ID transaksi dinormalisasi menjadi urutan 1..n per mahasiswa.");
-            FileManager.simpanTransaksi(daftarTransaksi);
+            FileManager.simpanTransaksi(
+                    new ArrayList<>(MODEL.getDaftarTransaksi()));
         }
     }
 
@@ -251,7 +262,7 @@ public class Pencatatan_keuangan_mahasiswa {
         HashMap<String, Integer> nextIdPerNpm = new HashMap<>();
         int jumlahDiubah = 0;
 
-        for (Transaksi transaksi : daftarTransaksi) {
+        for (Transaksi transaksi : MODEL.getDaftarTransaksi()) {
             String npm = transaksi.getPemilikNpm();
             if (npm == null || npm.trim().isEmpty()) {
                 continue;
@@ -275,20 +286,20 @@ public class Pencatatan_keuangan_mahasiswa {
         System.out.println("==================================================");
         System.out.println("              LOGIN MAHASISWA (CLI)               ");
         System.out.println("==================================================");
-        for (Mahasiswa m : dataMahasiswa.values()) {
+        for (Mahasiswa m : MODEL.getDataMahasiswa().values()) {
             System.out.println(" - " + m.getNpm() + " | " + m.getNama() + " (" + m.getJurusan() + ")");
         }
         while (mahasiswaLogin == null) {
             System.out.print("Masukkan NPM untuk login (Enter = 2517051026): ");
             String npm = input.nextLine().trim();
             if (npm.isEmpty()) {
-                npm = dataMahasiswa.containsKey("2517051026")
+                npm = MODEL.getDataMahasiswa().containsKey(KeuanganModel.DEFAULT_NPM)
                         ? "2517051026"
-                        : dataMahasiswa.keySet().stream().findFirst().orElse("");
+                        : MODEL.getDataMahasiswa().keySet().stream().findFirst().orElse("");
             }
-            if (dataMahasiswa.containsKey(npm)) {
-                mahasiswaLogin = dataMahasiswa.get(npm);
-                dompet = mahasiswaLogin.getDompet();
+            if (MODEL.getDataMahasiswa().containsKey(npm)) {
+                mahasiswaLogin = MODEL.getMahasiswa(npm);
+                MODEL.replaceDompet(mahasiswaLogin.getDompet());
                 System.out.println("[LOGIN SUKSES] Selamat datang, " + mahasiswaLogin.getNama() + "!");
             } else {
                 System.out.println("[ERROR] NPM [" + npm + "] tidak terdaftar. Silakan coba lagi.");
@@ -305,7 +316,7 @@ public class Pencatatan_keuangan_mahasiswa {
             return hasil;
         }
 
-        for (Transaksi t : daftarTransaksi) {
+        for (Transaksi t : MODEL.getDaftarTransaksi()) {
             if (t.milikMahasiswa(npm)) {
                 hasil.add(t);
             }
@@ -322,7 +333,7 @@ public class Pencatatan_keuangan_mahasiswa {
         validasiString("NPM pemilik transaksi", npm);
 
         int maxId = 0;
-        for (Transaksi transaksi : daftarTransaksi) {
+        for (Transaksi transaksi : MODEL.getDaftarTransaksi()) {
             if (transaksi.milikMahasiswa(npm)) {
                 maxId = Math.max(maxId, transaksi.getId());
             }
@@ -337,16 +348,36 @@ public class Pencatatan_keuangan_mahasiswa {
      */
     public static void isiDataDummy() {
         // Data awal HashMap menggunakan method .put()
-        dataMahasiswa.put("2517051026", new Mahasiswa("2517051026", "Chalilaika Novikri", "Imu Komputer"));
-        dataMahasiswa.put("23081010002", new Mahasiswa("23081010002", "Ahmad Fauzi", "Sistem Informasi"));
-        dataMahasiswa.put("23081010003", new Mahasiswa("23081010003", "Siti Aisyah", "Teknik Komputer"));
+        try {
+            MODEL.tambahMahasiswa(new Mahasiswa(
+                    KeuanganModel.DEFAULT_NPM,
+                    "Chalilaika Novikri",
+                    "Imu Komputer"));
+            MODEL.tambahMahasiswa(new Mahasiswa(
+                    "23081010002", "Ahmad Fauzi", "Sistem Informasi"));
+            MODEL.tambahMahasiswa(new Mahasiswa(
+                    "23081010003", "Siti Aisyah", "Teknik Komputer"));
+        } catch (KeuanganException ex) {
+            throw new IllegalStateException(
+                    "Gagal menyiapkan data dummy.", ex);
+        }
 
         // Data awal ArrayList terikat ke NPM masing-masing mahasiswa
-        daftarTransaksi.add(new Pemasukan(1, "2026-11-01", 500000.0, "Uang Saku Bulanan", "Uang Saku", "2517051026"));
-        daftarTransaksi.add(new Pengeluaran(2, "2026-11-02", 35000.0, "Makan Siang Kantin", "Makanan", "2517051026"));
-        daftarTransaksi.add(new Pengeluaran(3, "2026-11-03", 120000.0, "Beli Modul Kuliah", "Kuliah", "2517051026"));
-        daftarTransaksi.add(new Pemasukan(4, "2026-11-05", 750000.0, "Beasiswa Prestasi", "Beasiswa", "23081010002"));
-        daftarTransaksi.add(new Pemasukan(5, "2026-11-06", 400000.0, "Kiriman Orang Tua", "Uang Saku", "23081010003"));
+        try {
+            MODEL.tambahTransaksi(new Pemasukan(1, "2026-11-01", 500000.0,
+                    "Uang Saku Bulanan", "Uang Saku", KeuanganModel.DEFAULT_NPM));
+            MODEL.tambahTransaksi(new Pengeluaran(2, "2026-11-02", 35000.0,
+                    "Makan Siang Kantin", "Makanan", KeuanganModel.DEFAULT_NPM));
+            MODEL.tambahTransaksi(new Pengeluaran(3, "2026-11-03", 120000.0,
+                    "Beli Modul Kuliah", "Kuliah", KeuanganModel.DEFAULT_NPM));
+            MODEL.tambahTransaksi(new Pemasukan(4, "2026-11-05", 750000.0,
+                    "Beasiswa Prestasi", "Beasiswa", "23081010002"));
+            MODEL.tambahTransaksi(new Pemasukan(5, "2026-11-06", 400000.0,
+                    "Kiriman Orang Tua", "Uang Saku", "23081010003"));
+        } catch (KeuanganException ex) {
+            throw new IllegalStateException(
+                    "Gagal menyiapkan transaksi dummy.", ex);
+        }
     }
 
     /**
@@ -457,7 +488,7 @@ public class Pencatatan_keuangan_mahasiswa {
             // Menambahkan objek Pengeluaran ke ArrayList milik mahasiswaLogin
             Pengeluaran pengeluaran = new Pengeluaran(id, tanggal, nominal, keterangan, kategori, npmPemilik);
             pengeluaran.prosesSpesifik();
-            daftarTransaksi.add(pengeluaran);
+            MODEL.tambahTransaksi(pengeluaran);
 
             // FILE I/O TEKS: Tulis log aktivitas penambahan data
             FileManager.tulisLog("TAMBAH PENGELUARAN: ID=" + id + ", " + keterangan
@@ -489,7 +520,7 @@ public class Pencatatan_keuangan_mahasiswa {
             // Menambahkan objek Pemasukan ke ArrayList milik mahasiswaLogin
             Pemasukan pemasukan = new Pemasukan(id, tanggal, nominal, keterangan, sumber, npmPemilik);
             pemasukan.prosesSpesifik();
-            daftarTransaksi.add(pemasukan);
+            MODEL.tambahTransaksi(pemasukan);
 
             // FILE I/O TEKS: Tulis log aktivitas penambahan data
             FileManager.tulisLog("TAMBAH PEMASUKAN: ID=" + id + ", " + keterangan
@@ -497,7 +528,8 @@ public class Pencatatan_keuangan_mahasiswa {
         }
 
         // SERIALIZATION: Auto-save setelah data ditambahkan
-        FileManager.simpanTransaksi(daftarTransaksi);
+        FileManager.simpanTransaksi(
+                new ArrayList<>(MODEL.getDaftarTransaksi()));
 
         System.out.println();
         System.out.println(">> SUKSES: Transaksi berhasil ditambahkan ke ArrayList & disimpan ke file!");
@@ -514,9 +546,9 @@ public class Pencatatan_keuangan_mahasiswa {
             System.out.println("                                SELURUH DATA TRANSAKSI                                   ");
             System.out.println("=========================================================================================");
 
-            ArrayList<Transaksi> daftarMilikUser = (mahasiswaLogin != null)
+            List<Transaksi> daftarMilikUser = (mahasiswaLogin != null)
                     ? getTransaksiMilik(mahasiswaLogin.getNpm())
-                    : daftarTransaksi;
+                    : MODEL.getDaftarTransaksi();
 
             // Menggunakan method .isEmpty() pada ArrayList
             if (daftarMilikUser.isEmpty()) {
@@ -571,9 +603,9 @@ public class Pencatatan_keuangan_mahasiswa {
         System.out.println("                PENCARIAN DATA                ");
         System.out.println("==============================================");
 
-        ArrayList<Transaksi> daftarMilikUser = (mahasiswaLogin != null)
+        List<Transaksi> daftarMilikUser = (mahasiswaLogin != null)
                 ? getTransaksiMilik(mahasiswaLogin.getNpm())
-                : daftarTransaksi;
+                : MODEL.getDaftarTransaksi();
 
         // Validasi menggunakan .isEmpty()
         if (daftarMilikUser.isEmpty()) {
@@ -648,9 +680,9 @@ public class Pencatatan_keuangan_mahasiswa {
 
     public static void tampilkanStatistik() {
         try {
-            ArrayList<Transaksi> daftarMilikUser = (mahasiswaLogin != null)
+            List<Transaksi> daftarMilikUser = (mahasiswaLogin != null)
                     ? getTransaksiMilik(mahasiswaLogin.getNpm())
-                    : daftarTransaksi;
+                    : MODEL.getDaftarTransaksi();
 
             if (daftarMilikUser.isEmpty()) {
                 throw new KeuanganException("Belum ada data transaksi milik Anda untuk kalkulasi statistik!");
@@ -783,7 +815,7 @@ public class Pencatatan_keuangan_mahasiswa {
         System.out.println("=================================================================");
 
         // Validasi HashMap kosong
-        if (dataMahasiswa.isEmpty()) {
+        if (MODEL.getDataMahasiswa().isEmpty()) {
             throw new KeuanganException("Belum ada data mahasiswa yang terdaftar di sistem.");
         }
 
@@ -791,13 +823,15 @@ public class Pencatatan_keuangan_mahasiswa {
         System.out.println("-----------------------------------------------------------------");
 
         // Menampilkan seluruh data menggunakan perulangan Map.Entry / values()
-        for (Map.Entry<String, Mahasiswa> entry : dataMahasiswa.entrySet()) {
+        for (Map.Entry<String, Mahasiswa> entry :
+                MODEL.getDataMahasiswa().entrySet()) {
             Mahasiswa mhs = entry.getValue();
             mhs.tampilkanBaris();
         }
 
         System.out.println("-----------------------------------------------------------------");
-        System.out.println("Total mahasiswa terdaftar: " + dataMahasiswa.size() + " orang.");
+        System.out.println("Total mahasiswa terdaftar: "
+                + MODEL.getDataMahasiswa().size() + " orang.");
     }
 
     /**
@@ -816,7 +850,7 @@ public class Pencatatan_keuangan_mahasiswa {
         validasiString("NPM", npm);
 
         // Validasi menggunakan method .containsKey()
-        if (dataMahasiswa.containsKey(npm)) {
+        if (MODEL.getDataMahasiswa().containsKey(npm)) {
             throw new KeuanganException("Mahasiswa dengan NPM [" + npm + "] sudah terdaftar! Gunakan NPM yang berbeda.");
         }
 
@@ -830,10 +864,11 @@ public class Pencatatan_keuangan_mahasiswa {
 
         // Memasukkan ke HashMap menggunakan method .put()
         Mahasiswa mhsBaru = new Mahasiswa(npm, nama, jurusan);
-        dataMahasiswa.put(npm, mhsBaru);
+        MODEL.tambahMahasiswa(mhsBaru);
 
         // SERIALIZATION: Auto-save setelah data ditambahkan
-        FileManager.simpanMahasiswa(dataMahasiswa);
+        FileManager.simpanMahasiswa(
+                new HashMap<>(MODEL.getDataMahasiswa()));
 
         // FILE I/O TEKS: Tulis log aktivitas penambahan mahasiswa
         FileManager.tulisLog("TAMBAH MAHASISWA: NPM=" + npm + ", Nama=" + nama + ", Jurusan=" + jurusan);
@@ -853,12 +888,12 @@ public class Pencatatan_keuangan_mahasiswa {
         validasiString("NPM", npm);
 
         // Validasi menggunakan method .containsKey()
-        if (!dataMahasiswa.containsKey(npm)) {
+        if (!MODEL.getDataMahasiswa().containsKey(npm)) {
             throw new KeuanganException("Mahasiswa dengan NPM [" + npm + "] TIDAK DITEMUKAN dalam sistem!");
         }
 
         // Mengambil objek mahasiswa menggunakan method .get()
-        Mahasiswa mhs = dataMahasiswa.get(npm);
+        Mahasiswa mhs = MODEL.getMahasiswa(npm);
 
         System.out.println();
         System.out.println(">> DATA MAHASISWA DITEMUKAN:");
@@ -913,7 +948,10 @@ public class Pencatatan_keuangan_mahasiswa {
             TransaksiAssociation.prosesAssociation(mahasiswaLogin, transaksiDipilih);
 
             // SERIALIZATION: Auto-save dompet, transaksi, & mahasiswa setelah saldo/status berubah
-            FileManager.simpanSemuaData(daftarTransaksi, dataMahasiswa, mahasiswaLogin.getDompet());
+            FileManager.simpanSemuaData(
+                    new ArrayList<>(MODEL.getDaftarTransaksi()),
+                    new HashMap<>(MODEL.getDataMahasiswa()),
+                    mahasiswaLogin.getDompet());
 
             // FILE I/O TEKS: Log simulasi association
             FileManager.tulisLog("ASSOCIATION: Mahasiswa " + mahasiswaLogin.getNama()
@@ -952,7 +990,10 @@ public class Pencatatan_keuangan_mahasiswa {
             System.out.println("==============================================");
 
             // Panggil method simpan semua data (Serialization)
-            FileManager.simpanSemuaData(daftarTransaksi, dataMahasiswa, dompet);
+            FileManager.simpanSemuaData(
+                    new ArrayList<>(MODEL.getDaftarTransaksi()),
+                    new HashMap<>(MODEL.getDataMahasiswa()),
+                    MODEL.getDompet());
 
             System.out.println();
             System.out.println(">> SUKSES: Semua data berhasil di-serialize ke file .ser!");
@@ -1000,17 +1041,13 @@ public class Pencatatan_keuangan_mahasiswa {
      * Menggunakan throws KeuanganException dan throw new KeuanganException.
      */
     public static void validasiNominal(double nominal) throws KeuanganException {
-        if (nominal <= 0) {
-            throw new KeuanganException("Nominal harus lebih dari 0! Nominal yang dimasukkan: Rp" + nominal);
-        }
+        MODEL.validasiNominal(nominal);
     }
 
     /**
      * Memvalidasi bahwa input teks tidak boleh kosong atau null.
      */
     public static void validasiString(String namaField, String nilai) throws KeuanganException {
-        if (nilai == null || nilai.trim().isEmpty()) {
-            throw new KeuanganException("Field [" + namaField + "] tidak boleh kosong!");
-        }
+        MODEL.validasiString(namaField, nilai);
     }
 }

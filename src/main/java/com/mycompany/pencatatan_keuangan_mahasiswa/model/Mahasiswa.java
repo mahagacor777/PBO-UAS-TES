@@ -1,4 +1,4 @@
-package com.mycompany.pencatatan_keuangan_mahasiswa.logic;
+package com.mycompany.pencatatan_keuangan_mahasiswa.model;
 
 import java.io.Serializable;
 

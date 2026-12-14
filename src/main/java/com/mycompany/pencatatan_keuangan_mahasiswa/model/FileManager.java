@@ -1,4 +1,4 @@
-package com.mycompany.pencatatan_keuangan_mahasiswa.logic;
+package com.mycompany.pencatatan_keuangan_mahasiswa.model;
 
 import java.io.File;
 import java.io.FileInputStream;
@@ -10,6 +10,7 @@ import java.io.InputStream;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.io.ObjectStreamClass;
+import java.nio.file.Path;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -47,10 +48,8 @@ public class FileManager {
 
     private static final String OLD_PACKAGE =
             "com.mycompany.pencatatan_keuangan_mahasiswa.";
-    private static final String LOGIC_PACKAGE =
-            "com.mycompany.pencatatan_keuangan_mahasiswa.logic.";
-    private static final String CONTROLLER_PACKAGE =
-            "com.mycompany.pencatatan_keuangan_mahasiswa.controller.";
+    private static final String MODEL_PACKAGE =
+            "com.mycompany.pencatatan_keuangan_mahasiswa.model.";
 
     private static final class CompatibleObjectInputStream extends ObjectInputStream {
 
@@ -64,21 +63,128 @@ public class FileManager {
             String name = descriptor.getName();
             if (name.startsWith(OLD_PACKAGE)) {
                 String simpleName = name.substring(OLD_PACKAGE.length());
+                if (simpleName.startsWith("logic.")) {
+                    simpleName = simpleName.substring("logic.".length());
+                } else if (simpleName.startsWith("controller.")) {
+                    simpleName = simpleName.substring("controller.".length());
+                }
                 switch (simpleName) {
                     case "Mahasiswa":
                     case "Dompet":
                     case "Transaksi":
                     case "Pemasukan":
                     case "Pengeluaran":
-                        return Class.forName(LOGIC_PACKAGE + simpleName);
+                        return Class.forName(MODEL_PACKAGE + simpleName);
                     case "ValidasiTransaksi":
                     case "CetakLaporan":
-                        return Class.forName(CONTROLLER_PACKAGE + simpleName);
+                        return Class.forName(MODEL_PACKAGE + simpleName);
                     default:
                         break;
                 }
+
             }
             return super.resolveClass(descriptor);
+        }
+    }
+
+    /**
+     * Menyimpan transaksi ke path tertentu dengan try-with-resources.
+     *
+     * @param path path file tujuan
+     * @param daftar daftar transaksi
+     * @throws IOException jika file tidak dapat ditulis
+     */
+    public static void simpanTransaksiOrThrow(
+            Path path,
+            ArrayList<Transaksi> daftar) throws IOException {
+        try (ObjectOutputStream oos = new ObjectOutputStream(
+                new FileOutputStream(path.toFile()))) {
+            oos.writeObject(daftar);
+        }
+    }
+
+    /**
+     * Memuat transaksi dari path tertentu dengan try-with-resources.
+     *
+     * @param path path file sumber
+     * @return daftar transaksi
+     * @throws IOException jika file tidak dapat dibaca
+     * @throws ClassNotFoundException jika class serialized tidak ditemukan
+     */
+    @SuppressWarnings("unchecked")
+    public static ArrayList<Transaksi> muatTransaksiOrThrow(Path path)
+            throws IOException, ClassNotFoundException {
+        try (CompatibleObjectInputStream ois =
+                     new CompatibleObjectInputStream(
+                             new FileInputStream(path.toFile()))) {
+            return (ArrayList<Transaksi>) ois.readObject();
+        }
+    }
+
+    /**
+     * Menyimpan mahasiswa ke path tertentu.
+     *
+     * @param path path file tujuan
+     * @param data map mahasiswa
+     * @throws IOException jika file tidak dapat ditulis
+     */
+    public static void simpanMahasiswaOrThrow(
+            Path path,
+            HashMap<String, Mahasiswa> data) throws IOException {
+        try (ObjectOutputStream oos = new ObjectOutputStream(
+                new FileOutputStream(path.toFile()))) {
+            oos.writeObject(data);
+        }
+    }
+
+    /**
+     * Memuat mahasiswa dari path tertentu.
+     *
+     * @param path path file sumber
+     * @return map mahasiswa
+     * @throws IOException jika file tidak dapat dibaca
+     * @throws ClassNotFoundException jika class serialized tidak ditemukan
+     */
+    @SuppressWarnings("unchecked")
+    public static HashMap<String, Mahasiswa> muatMahasiswaOrThrow(Path path)
+            throws IOException, ClassNotFoundException {
+        try (CompatibleObjectInputStream ois =
+                     new CompatibleObjectInputStream(
+                             new FileInputStream(path.toFile()))) {
+            return (HashMap<String, Mahasiswa>) ois.readObject();
+        }
+    }
+
+    /**
+     * Menyimpan dompet ke path tertentu.
+     *
+     * @param path path file tujuan
+     * @param dompet dompet
+     * @throws IOException jika file tidak dapat ditulis
+     */
+    public static void simpanDompetOrThrow(
+            Path path,
+            Dompet dompet) throws IOException {
+        try (ObjectOutputStream oos = new ObjectOutputStream(
+                new FileOutputStream(path.toFile()))) {
+            oos.writeObject(dompet);
+        }
+    }
+
+    /**
+     * Memuat dompet dari path tertentu.
+     *
+     * @param path path file sumber
+     * @return dompet
+     * @throws IOException jika file tidak dapat dibaca
+     * @throws ClassNotFoundException jika class serialized tidak ditemukan
+     */
+    public static Dompet muatDompetOrThrow(Path path)
+            throws IOException, ClassNotFoundException {
+        try (CompatibleObjectInputStream ois =
+                     new CompatibleObjectInputStream(
+                             new FileInputStream(path.toFile()))) {
+            return (Dompet) ois.readObject();
         }
     }
 
@@ -119,11 +225,26 @@ public class FileManager {
                 if (writer != null) {
                     writer.close();
                 }
+
             } catch (IOException e) {
                 System.out.println("[ERROR] Gagal menutup FileWriter: " + e.getMessage());
             }
         }
     }
+
+        /**
+         * Menulis log dengan try-with-resources dan propagasi IOException.
+         *
+         * @param aktivitas aktivitas yang dicatat
+         * @throws IOException jika log tidak dapat ditulis
+         */
+        public static void tulisLogOrThrow(String aktivitas) throws IOException {
+            try (FileWriter writer = new FileWriter(FILE_LOG, true)) {
+                String timestamp = LocalDateTime.now()
+                        .format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
+                writer.write("[" + timestamp + "] " + aktivitas + "\n");
+            }
+        }
 
     // =====================================================================
     // FILE I/O TEKS: BACA LOG MENGGUNAKAN File DAN Scanner

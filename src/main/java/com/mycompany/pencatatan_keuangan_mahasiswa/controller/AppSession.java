@@ -1,16 +1,18 @@
 package com.mycompany.pencatatan_keuangan_mahasiswa.controller;
 
-import com.mycompany.pencatatan_keuangan_mahasiswa.logic.Dompet;
-import com.mycompany.pencatatan_keuangan_mahasiswa.logic.FileManager;
-import com.mycompany.pencatatan_keuangan_mahasiswa.logic.KeuanganException;
-import com.mycompany.pencatatan_keuangan_mahasiswa.logic.Mahasiswa;
-import com.mycompany.pencatatan_keuangan_mahasiswa.logic.Pemasukan;
-import com.mycompany.pencatatan_keuangan_mahasiswa.logic.Pencatatan_keuangan_mahasiswa;
-import com.mycompany.pencatatan_keuangan_mahasiswa.logic.Pengeluaran;
-import com.mycompany.pencatatan_keuangan_mahasiswa.logic.Transaksi;
+import com.mycompany.pencatatan_keuangan_mahasiswa.model.Dompet;
+import com.mycompany.pencatatan_keuangan_mahasiswa.model.FileManager;
+import com.mycompany.pencatatan_keuangan_mahasiswa.model.KeuanganException;
+import com.mycompany.pencatatan_keuangan_mahasiswa.model.KeuanganModel;
+import com.mycompany.pencatatan_keuangan_mahasiswa.model.Mahasiswa;
+import com.mycompany.pencatatan_keuangan_mahasiswa.model.Pemasukan;
+import com.mycompany.pencatatan_keuangan_mahasiswa.model.Pengeluaran;
+import com.mycompany.pencatatan_keuangan_mahasiswa.model.Transaksi;
+import com.mycompany.pencatatan_keuangan_mahasiswa.model.TransaksiAssociation;
 import java.io.File;
 import java.io.FileWriter;
 import java.io.IOException;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Scanner;
@@ -63,6 +65,15 @@ public class AppSession {
         return mahasiswaAktif;
     }
 
+    /**
+     * Mengembalikan model domain yang digunakan controller.
+     *
+     * @return model domain tunggal
+     */
+    public KeuanganModel getModel() {
+        return Pencatatan_keuangan_mahasiswa.MODEL;
+    }
+
     public Transaksi getTransaksiTerpilih() {
         return transaksiTerpilih;
     }
@@ -107,7 +118,8 @@ public class AppSession {
         Pencatatan_keuangan_mahasiswa.validasiString("Password", password);
 
         String npmClean = npm.trim();
-        HashMap<String, Mahasiswa> map = Pencatatan_keuangan_mahasiswa.dataMahasiswa;
+        HashMap<String, Mahasiswa> map =
+                new HashMap<>(Pencatatan_keuangan_mahasiswa.MODEL.getDataMahasiswa());
         if (!map.containsKey(npmClean)) {
             throw new KeuanganException("NPM [" + npmClean + "] belum terdaftar!");
         }
@@ -121,7 +133,8 @@ public class AppSession {
         this.transaksiTerpilih = null;
         this.transaksiTerpilihId = null;
         this.statusPesan = "Login aktif: " + mhs.getNama() + " (" + mhs.getNpm() + ")";
-        Pencatatan_keuangan_mahasiswa.dompet.setSaldo(mhs.getDompet().getSaldo());
+        Pencatatan_keuangan_mahasiswa.MODEL.getDompet()
+                .setSaldo(mhs.getDompet().getSaldo());
         FileManager.tulisLog("LOGIN GUI: " + mhs.getNama() + " (NPM=" + mhs.getNpm() + ")");
     }
 
@@ -134,7 +147,8 @@ public class AppSession {
         Pencatatan_keuangan_mahasiswa.validasiString("Konfirmasi Password", konfirmasi);
 
         String npmClean = npm.trim();
-        if (Pencatatan_keuangan_mahasiswa.dataMahasiswa.containsKey(npmClean)) {
+        if (Pencatatan_keuangan_mahasiswa.MODEL.getDataMahasiswa()
+                .containsKey(npmClean)) {
             throw new KeuanganException("NPM [" + npmClean + "] sudah terdaftar! Gunakan NPM lain.");
         }
         if (password.trim().length() < 4) {
@@ -145,10 +159,11 @@ public class AppSession {
         }
 
         Mahasiswa baru = new Mahasiswa(npmClean, nama.trim(), jurusan.trim(), password.trim());
-        Pencatatan_keuangan_mahasiswa.dataMahasiswa.put(npmClean, baru);
+        Pencatatan_keuangan_mahasiswa.MODEL.tambahMahasiswa(baru);
 
         // Auto-save ke file .ser & tulis log
-        FileManager.simpanMahasiswa(Pencatatan_keuangan_mahasiswa.dataMahasiswa);
+        FileManager.simpanMahasiswa(new HashMap<>(
+                Pencatatan_keuangan_mahasiswa.MODEL.getDataMahasiswa()));
         FileManager.tulisLog("REGISTRASI GUI: Akun baru " + baru.getNama() + " (NPM=" + npmClean + ")");
         this.statusPesan = "Registrasi berhasil untuk " + baru.getNama() + ". Silakan login.";
     }
@@ -184,7 +199,8 @@ public class AppSession {
         }
 
         mahasiswaAktif.setPassword(passwordBaru);
-        FileManager.simpanMahasiswa(Pencatatan_keuangan_mahasiswa.dataMahasiswa);
+        FileManager.simpanMahasiswa(new HashMap<>(
+                Pencatatan_keuangan_mahasiswa.MODEL.getDataMahasiswa()));
         FileManager.tulisLog("PROFIL GUI: Ganti password oleh NPM=" + mahasiswaAktif.getNpm());
         this.statusPesan = "Password akun berhasil diperbarui & disimpan.";
     }
@@ -252,8 +268,23 @@ public class AppSession {
         return total;
     }
 
-    public Transaksi tambahTransaksi(String tipe, String tanggal, double nominal, String keterangan, String detail)
-            throws KeuanganException {
+    /**
+     * Membuat dan menyimpan transaksi milik mahasiswa aktif.
+     *
+     * @param tipe tipe pemasukan/pengeluaran
+     * @param tanggal tanggal transaksi
+     * @param nominal nominal transaksi
+     * @param keterangan keterangan transaksi
+     * @param detail kategori atau sumber
+     * @return transaksi yang berhasil ditambahkan
+     * @throws KeuanganException jika validasi atau persistensi gagal
+     */
+    public Transaksi tambahTransaksi(
+            String tipe,
+            String tanggal,
+            double nominal,
+            String keterangan,
+            String detail) throws KeuanganException {
         if (!isLoggedIn()) {
             throw new KeuanganException("Silakan login terlebih dahulu sebelum menambah transaksi.");
         }
@@ -272,8 +303,16 @@ public class AppSession {
         }
 
         tx.prosesSpesifik();
-        Pencatatan_keuangan_mahasiswa.daftarTransaksi.add(tx);
-        FileManager.simpanTransaksi(Pencatatan_keuangan_mahasiswa.daftarTransaksi);
+        Pencatatan_keuangan_mahasiswa.MODEL.tambahTransaksi(tx);
+        try {
+            FileManager.simpanTransaksiOrThrow(
+                    Path.of("data_transaksi.ser"),
+                    new ArrayList<>(
+                            Pencatatan_keuangan_mahasiswa.MODEL.getDaftarTransaksi()));
+        } catch (IOException ex) {
+            throw new KeuanganException(
+                    "Gagal menyimpan data transaksi: " + ex.getMessage(), ex);
+        }
         FileManager.tulisLog("GUI TAMBAH " + tipe.toUpperCase() + ": ID=" + idBaru + ", NPM="
                 + mahasiswaAktif.getNpm() + ", Rp" + String.format("%,.0f", nominal));
 
@@ -281,6 +320,13 @@ public class AppSession {
         return tx;
     }
 
+    /**
+     * Menjalankan association untuk transaksi milik mahasiswa aktif.
+     *
+     * @param tx transaksi target
+     * @return ringkasan hasil association
+     * @throws KeuanganException jika association atau persistensi gagal
+     */
     public String jalankanAssociation(Transaksi tx) throws KeuanganException {
         if (!isLoggedIn()) {
             throw new KeuanganException("Silakan login terlebih dahulu.");
@@ -289,11 +335,15 @@ public class AppSession {
         TransaksiAssociation.prosesAssociation(mahasiswaAktif, tx);
         double saldoSesudah = mahasiswaAktif.getDompet().getSaldo();
 
-        FileManager.simpanSemuaData(
-                Pencatatan_keuangan_mahasiswa.daftarTransaksi,
-                Pencatatan_keuangan_mahasiswa.dataMahasiswa,
-                mahasiswaAktif.getDompet()
-        );
+        try {
+            Pencatatan_keuangan_mahasiswa.MODEL.simpanKeFile(
+                    Path.of("data_transaksi.ser"),
+                    Path.of("data_mahasiswa.ser"),
+                    Path.of("data_dompet.ser"));
+        } catch (IOException ex) {
+            throw new KeuanganException(
+                    "Gagal menyimpan hasil association: " + ex.getMessage(), ex);
+        }
         FileManager.tulisLog("GUI ASSOCIATION: " + mahasiswaAktif.getNama() + " (NPM="
                 + mahasiswaAktif.getNpm() + ") -> Transaksi ID=" + tx.getId());
 
@@ -309,42 +359,60 @@ public class AppSession {
     // MANAJEMEN FILE, LAPORAN & DIREKTORI
     // =========================================================================
 
-    public void simpanSemuaManual() {
-        Dompet d = isLoggedIn() ? mahasiswaAktif.getDompet() : Pencatatan_keuangan_mahasiswa.dompet;
-        FileManager.simpanSemuaData(
-                Pencatatan_keuangan_mahasiswa.daftarTransaksi,
-                Pencatatan_keuangan_mahasiswa.dataMahasiswa,
-                d
-        );
+    /**
+     * Menyimpan seluruh state model ke file persistensi.
+     *
+     * @throws KeuanganException jika file tidak dapat ditulis
+     */
+    public void simpanSemuaManual() throws KeuanganException {
+        Dompet d = isLoggedIn()
+                ? mahasiswaAktif.getDompet()
+                : Pencatatan_keuangan_mahasiswa.MODEL.getDompet();
+        Pencatatan_keuangan_mahasiswa.MODEL.replaceDompet(d);
+        try {
+            Pencatatan_keuangan_mahasiswa.MODEL.simpanKeFile(
+                    Path.of("data_transaksi.ser"),
+                    Path.of("data_mahasiswa.ser"),
+                    Path.of("data_dompet.ser"));
+        } catch (IOException ex) {
+            throw new KeuanganException(
+                    "Gagal menyimpan seluruh data: " + ex.getMessage(), ex);
+        }
         this.statusPesan = "Semua data (.ser) berhasil disimpan secara manual.";
     }
 
-    public String muatUlangManual() {
-        ArrayList<Transaksi> txList = FileManager.muatTransaksi();
-        HashMap<String, Mahasiswa> mhsMap = FileManager.muatMahasiswa();
-        Dompet d = FileManager.muatDompet();
-
-        if (txList != null) {
-            Pencatatan_keuangan_mahasiswa.daftarTransaksi = txList;
-        }
-        if (mhsMap != null) {
-            Pencatatan_keuangan_mahasiswa.dataMahasiswa = mhsMap;
-        }
-        if (d != null) {
-            Pencatatan_keuangan_mahasiswa.dompet = d;
+    /**
+     * Memuat ulang state model dari file persistensi.
+     *
+     * @return ringkasan jumlah data yang dimuat
+     * @throws KeuanganException jika file tidak dapat dibaca
+     */
+    public String muatUlangManual() throws KeuanganException {
+        try {
+            Pencatatan_keuangan_mahasiswa.MODEL.muatDariFile(
+                    Path.of("data_transaksi.ser"),
+                    Path.of("data_mahasiswa.ser"),
+                    Path.of("data_dompet.ser"));
+        } catch (IOException | ClassNotFoundException ex) {
+            throw new KeuanganException(
+                    "Gagal memuat ulang data: " + ex.getMessage(), ex);
         }
         Pencatatan_keuangan_mahasiswa.migrasiDataLama();
 
         if (isLoggedIn()) {
-            Mahasiswa updated = Pencatatan_keuangan_mahasiswa.dataMahasiswa.get(mahasiswaAktif.getNpm());
+            Mahasiswa updated = Pencatatan_keuangan_mahasiswa.MODEL
+                    .getMahasiswa(mahasiswaAktif.getNpm());
             if (updated != null) {
                 mahasiswaAktif = updated;
             }
         }
         FileManager.tulisLog("GUI: Muat ulang data dari file .ser.");
         this.statusPesan = "Data berhasil dimuat ulang dari file .ser.";
-        return "Muat ulang selesai: " + Pencatatan_keuangan_mahasiswa.daftarTransaksi.size()
-                + " transaksi, " + Pencatatan_keuangan_mahasiswa.dataMahasiswa.size() + " mahasiswa.";
+        return "Muat ulang selesai: "
+                + Pencatatan_keuangan_mahasiswa.MODEL.getDaftarTransaksi().size()
+                + " transaksi, "
+                + Pencatatan_keuangan_mahasiswa.MODEL.getDataMahasiswa().size()
+                + " mahasiswa.";
     }
 
     public String bacaIsiLogText() {

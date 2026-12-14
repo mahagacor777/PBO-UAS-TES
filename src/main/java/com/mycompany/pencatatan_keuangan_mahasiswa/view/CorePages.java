@@ -1,12 +1,12 @@
-package com.mycompany.pencatatan_keuangan_mahasiswa.ui;
+package com.mycompany.pencatatan_keuangan_mahasiswa.view;
 
 import com.mycompany.pencatatan_keuangan_mahasiswa.controller.AppSession;
-import com.mycompany.pencatatan_keuangan_mahasiswa.logic.KeuanganException;
-import com.mycompany.pencatatan_keuangan_mahasiswa.logic.Mahasiswa;
-import com.mycompany.pencatatan_keuangan_mahasiswa.logic.Pemasukan;
-import com.mycompany.pencatatan_keuangan_mahasiswa.logic.Pencatatan_keuangan_mahasiswa;
-import com.mycompany.pencatatan_keuangan_mahasiswa.logic.Pengeluaran;
-import com.mycompany.pencatatan_keuangan_mahasiswa.logic.Transaksi;
+import com.mycompany.pencatatan_keuangan_mahasiswa.controller.Pencatatan_keuangan_mahasiswa;
+import com.mycompany.pencatatan_keuangan_mahasiswa.model.KeuanganException;
+import com.mycompany.pencatatan_keuangan_mahasiswa.model.Mahasiswa;
+import com.mycompany.pencatatan_keuangan_mahasiswa.model.Pemasukan;
+import com.mycompany.pencatatan_keuangan_mahasiswa.model.Pengeluaran;
+import com.mycompany.pencatatan_keuangan_mahasiswa.model.Transaksi;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.function.Consumer;
