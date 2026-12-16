@@ -8,18 +8,18 @@ Data aplikasi disimpan menggunakan serialisasi Java ke file `.ser`; aktivitas da
 
 ## 2. Anggota Kelompok
 
-Lengkapi placeholder NPM sebelum dokumen dikumpulkan.
+
 
 | Urutan | Nama | NPM |
 |---:|---|---|
-| 1 | Zalika | `[Isi NPM Zalika]` |
-| 2 | Tessa | `[Isi NPM Tessa]` |
-| 3 | Ical | `[Isi NPM Ical]` |
-| 4 | Fajri | `[Isi NPM Fajri]` |
+| 1 | Zalika Alhena Dinar Setiawan | `[Isi NPM Zalika]` |
+| 2 | Tessa Aufi Muzakiah | `[Isi NPM Tessa]` |
+| 3 |Chalilaika Novikri | `[2517051026]` |
+| 4 | Fajri Ramadhan | `[Isi NPM Fajri]` |
 
 ## 3. Struktur Proyek dan Teknologi
 
-### Struktur folder yang relevan
+### Struktur folder dengan SoC dan MVC
 
 ```text
 PBO-UAS-TES/
