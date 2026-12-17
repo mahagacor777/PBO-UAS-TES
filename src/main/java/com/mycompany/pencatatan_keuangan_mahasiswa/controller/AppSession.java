@@ -9,13 +9,11 @@ import com.mycompany.pencatatan_keuangan_mahasiswa.model.Pemasukan;
 import com.mycompany.pencatatan_keuangan_mahasiswa.model.Pengeluaran;
 import com.mycompany.pencatatan_keuangan_mahasiswa.model.Transaksi;
 import com.mycompany.pencatatan_keuangan_mahasiswa.model.TransaksiAssociation;
-import java.io.File;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.Scanner;
 
 /**
  * State & Session Controller terpusat untuk aplikasi JavaFX 12 halaman.
@@ -416,20 +414,10 @@ public class AppSession {
     }
 
     public String bacaIsiLogText() {
-        File file = new File("log_aktivitas.txt");
-        if (!file.exists()) {
-            return "[INFO] File log_aktivitas.txt belum ada.";
+        if (!isLoggedIn()) {
+            return "[INFO] Tidak ada sesi login aktif.";
         }
-        StringBuilder sb = new StringBuilder();
-        try (Scanner sc = new Scanner(file)) {
-            int i = 1;
-            while (sc.hasNextLine()) {
-                sb.append(i++).append(". ").append(sc.nextLine()).append("\n");
-            }
-        } catch (IOException e) {
-            return "[ERROR] Gagal membaca log: " + e.getMessage();
-        }
-        return sb.length() == 0 ? "[INFO] Log masih kosong." : sb.toString();
+        return FileManager.bacaLogUntukNpm(mahasiswaAktif.getNpm());
     }
 
     public String eksporLaporanKeFile(String namaFile, String isiLaporan) throws KeuanganException {

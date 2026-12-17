@@ -746,7 +746,7 @@ public class FeaturePages {
 
         HBox logHeader = new HBox(10);
         logHeader.setAlignment(Pos.CENTER_LEFT);
-        Label lblLogTitle = new Label("Riwayat Log Aktivitas (log_aktivitas.txt)");
+        Label lblLogTitle = new Label("Riwayat Log Aktivitas Akun Aktif");
         lblLogTitle.getStyleClass().add("card-title");
         Button btnRefreshLog = new Button("Refresh Log");
         btnRefreshLog.getStyleClass().add("btn-outline");

@@ -16,6 +16,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Scanner;
+import java.util.regex.Pattern;
 
 /**
  * Utility class untuk mengelola semua operasi File I/O, Serialization,
@@ -302,6 +303,51 @@ public class FileManager {
                 scanner.close();
             }
         }
+    }
+
+    /**
+     * Membaca hanya entri log milik NPM tertentu.
+     *
+     * File log lama memang masih berupa satu file gabungan. Karena itu,
+     * pembacaan dari halaman GUI wajib menggunakan method ini agar aktivitas
+     * akun lain tidak pernah dikirim ke layar pengguna yang sedang login.
+     * Baris tanpa NPM sengaja diabaikan karena tidak dapat dibuktikan sebagai
+     * bagian dari sesi akun aktif.
+     *
+     * @param npm NPM akun yang sedang login
+     * @return entri log yang cocok, sudah diberi nomor urut tampilan
+     */
+    public static String bacaLogUntukNpm(String npm) {
+        if (npm == null || npm.trim().isEmpty()) {
+            return "[INFO] Tidak ada sesi login aktif.";
+        }
+
+        File file = new File(FILE_LOG);
+        if (!file.exists()) {
+            return "[INFO] File log_aktivitas.txt belum ada.";
+        }
+
+        String npmBersih = npm.trim();
+        Pattern polaNpm = Pattern.compile("(^|\\D)" + Pattern.quote(npmBersih) + "(\\D|$)");
+        StringBuilder sb = new StringBuilder();
+        int nomorBaris = 1;
+
+        try (Scanner scanner = new Scanner(file)) {
+            while (scanner.hasNextLine()) {
+                String baris = scanner.nextLine();
+                // Mendukung format lama: NPM=123 dan (123), tanpa cocok
+                // sebagian dengan NPM akun lain.
+                if (polaNpm.matcher(baris).find()) {
+                    sb.append(nomorBaris++).append(". ").append(baris).append("\n");
+                }
+            }
+        } catch (IOException e) {
+            return "[ERROR] Gagal membaca log akun: " + e.getMessage();
+        }
+
+        return sb.length() == 0
+                ? "[INFO] Belum ada aktivitas untuk akun NPM " + npmBersih + "."
+                : sb.toString();
     }
 
     // =====================================================================
