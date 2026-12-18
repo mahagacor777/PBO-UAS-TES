@@ -12,10 +12,10 @@ Data aplikasi disimpan menggunakan serialisasi Java ke file `.ser`; aktivitas da
 
 | Urutan | Nama | NPM |
 |---:|---|---|
-| 1 | Zalika Alhena Dinar Setiawan | `[Isi NPM Zalika]` |
-| 2 | Tessa Aufi Muzakiah | `[Isi NPM Tessa]` |
+| 1 | Zalika Alhena Dinar Setiawan | `[2517051007]` |
+| 2 | Tessa Aufi Muzakiah | `[2517051029]` |
 | 3 |Chalilaika Novikri | `[2517051026]` |
-| 4 | Fajri Ramadhan | `[Isi NPM Fajri]` |
+| 4 | Fajri Ramadhan | `[2517051041]` |
 
 ## 3. Struktur Proyek dan Teknologi
 
